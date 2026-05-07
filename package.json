@@ -1,0 +1,24 @@
+{
+  "name": "pali_script_convertor",
+  "version": "1.0.2",
+  "description": "this script convert pali to selected langauge",
+  "keywords": [
+    "pali",
+    "script"
+  ],
+  "homepage": "https://github.com/OpenPecha/pali_scripts_convertor#readme",
+  "bugs": {
+    "url": "https://github.com/OpenPecha/pali_scripts_convertor/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPecha/pali_scripts_convertor.git"
+  },
+  "license": "ISC",
+  "author": "tenzin kunsang",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test"
+  }
+}
