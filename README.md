@@ -5,34 +5,10 @@ Convert Pali text between multiple scripts (Sinhala, Roman, Devanagari, Thai, My
 ## Install
 
 ```bash
-npm install pali_script_convertor
-```
-
-For Flutter/Dart (`pub.dev`):
-
-```bash
 dart pub add pali_script_convertor
 ```
 
-For local development in this repository:
-
-```bash
-npm install
-```
-
 ## Quick Start
-
-```js
-const { convertPali, SCRIPTS } = require("pali_script_convertor");
-
-// Roman -> Sinhala
-const sinhala = convertPali("buddho", SCRIPTS.SI, SCRIPTS.RO);
-console.log(sinhala); // බුද්ධො
-
-// Sinhala -> Roman
-const roman = convertPali("බුද්ධො", SCRIPTS.RO, SCRIPTS.SI);
-console.log(roman); // Buddho
-```
 
 ```dart
 import 'package:pali_script_convertor/pali_script_convertor.dart';
@@ -52,54 +28,55 @@ void main() {
 
 Converts Pali text into the target script.
 
-- `text` (`string`): Input text.
-- `toScript` (`string`): Target script code from `SCRIPTS`.
-- `fromScript` (`string`, optional): Source script code from `SCRIPTS`.
+- `text` (`String`): Input text.
+- `toScript` (`String`): Target script code from `Scripts`.
+- `fromScript` (`String`, optional): Source script code from `Scripts`.
   - If omitted, source script is auto-detected from the text.
 
 Returns:
 - Converted string in `toScript`.
 
 Throws:
-- `TypeError` if `text` is not a string.
-- `Error` if `toScript` or `fromScript` is unsupported.
+- `ArgumentError` if `toScript` or `fromScript` is unsupported.
 
 ## Supported Script Codes
 
-Use `SCRIPTS` constants instead of hardcoding:
+Use `Scripts` constants instead of hardcoding:
 
-- `SCRIPTS.SI` -> `si` (Sinhala)
-- `SCRIPTS.HI` -> `hi` (Devanagari)
-- `SCRIPTS.RO` -> `ro` (Roman)
-- `SCRIPTS.THAI` -> `th` (Thai)
-- `SCRIPTS.LAOS` -> `lo` (Laos)
-- `SCRIPTS.MY` -> `my` (Myanmar)
-- `SCRIPTS.KM` -> `km` (Khmer)
-- `SCRIPTS.BENG` -> `be` (Bengali)
-- `SCRIPTS.ASSE` -> `as` (Assamese)
-- `SCRIPTS.GURM` -> `gm` (Gurmukhi)
-- `SCRIPTS.THAM` -> `tt` (Tai Tham)
-- `SCRIPTS.GUJA` -> `gj` (Gujarati)
-- `SCRIPTS.TELU` -> `te` (Telugu)
-- `SCRIPTS.KANN` -> `ka` (Kannada)
-- `SCRIPTS.MALA` -> `mm` (Malayalam)
-- `SCRIPTS.BRAH` -> `br` (Brahmi)
-- `SCRIPTS.TIBT` -> `tb` (Tibetan)
-- `SCRIPTS.CYRL` -> `cy` (Cyrillic)
+- `Scripts.si` -> `si` (Sinhala)
+- `Scripts.hi` -> `hi` (Devanagari)
+- `Scripts.ro` -> `ro` (Roman)
+- `Scripts.thai` -> `th` (Thai)
+- `Scripts.laos` -> `lo` (Laos)
+- `Scripts.my` -> `my` (Myanmar)
+- `Scripts.km` -> `km` (Khmer)
+- `Scripts.beng` -> `be` (Bengali)
+- `Scripts.asse` -> `as` (Assamese)
+- `Scripts.gurm` -> `gm` (Gurmukhi)
+- `Scripts.tham` -> `tt` (Tai Tham)
+- `Scripts.guja` -> `gj` (Gujarati)
+- `Scripts.telu` -> `te` (Telugu)
+- `Scripts.kann` -> `ka` (Kannada)
+- `Scripts.mala` -> `mm` (Malayalam)
+- `Scripts.brah` -> `br` (Brahmi)
+- `Scripts.tibt` -> `tb` (Tibetan)
+- `Scripts.cyrl` -> `cy` (Cyrillic)
 
 ## More Examples
 
-```js
-const { convertPali, SCRIPTS } = require("pali_script_convertor");
+```dart
+import 'package:pali_script_convertor/pali_script_convertor.dart';
 
-// Auto-detect input script and convert to Roman
-console.log(convertPali("නමෝ බුද්ධාය", SCRIPTS.RO));
+void main() {
+  // Auto-detect input script and convert to Roman
+  print(convertPali('නමෝ බුද්ධාය', Scripts.ro));
 
-// Roman -> Devanagari
-console.log(convertPali("dhammo", SCRIPTS.HI, SCRIPTS.RO));
+  // Roman -> Devanagari
+  print(convertPali('dhammo', Scripts.hi, Scripts.ro));
 
-// Roman -> Thai
-console.log(convertPali("saṅgha", SCRIPTS.THAI, SCRIPTS.RO));
+  // Roman -> Thai
+  print(convertPali('saṅgha', Scripts.thai, Scripts.ro));
+}
 ```
 
 ## Notes
