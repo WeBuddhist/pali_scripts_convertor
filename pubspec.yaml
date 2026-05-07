@@ -1,0 +1,11 @@
+name: pali_script_convertor
+description: Convert Pali text between multiple scripts.
+version: 1.0.0
+repository: https://github.com/OpenPecha/pali_scripts_convertor
+homepage: https://github.com/OpenPecha/pali_scripts_convertor
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dev_dependencies:
+  test: ^1.25.0

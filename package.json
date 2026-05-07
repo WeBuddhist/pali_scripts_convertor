@@ -1,6 +1,6 @@
 {
   "name": "pali_script_convertor",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "this script convert pali to selected langauge",
   "keywords": [
     "pali",
@@ -20,5 +20,8 @@
   "main": "index.js",
   "scripts": {
     "test": "npm run test"
+  },
+  "dependencies": {
+    "pali_script_convertor": "^1.0.3"
   }
 }
