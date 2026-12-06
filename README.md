@@ -29,7 +29,7 @@ void main() {
 Converts Pali text into the target script.
 
 - `text` (`String`): Input text.
-- `toScript` (`String`): Target script code from `Scripts`.
+- `toScript` (`String`): Target script code from `Scripts`, including the lossy `Scripts.vi`.
 - `fromScript` (`String`, optional): Source script code from `Scripts`.
   - If omitted, source script is auto-detected from the text.
 
@@ -62,6 +62,19 @@ Use `Scripts` constants instead of hardcoding:
 - `Scripts.tibt` -> `tb` (Tibetan)
 - `Scripts.cyrl` -> `cy` (Cyrillic)
 
+These are **lossless**: each is a different way of writing the same Pali letters, so text can be converted in either direction.
+
+### Lossy targets
+
+- `Scripts.vi` -> `vi` (Vietnamese pronunciation)
+
+A lossy target is a reading aid, not a script. Several Pali sounds share one Vietnamese spelling, so the result cannot be converted back. `Scripts.vi` works as `toScript` only; using it as `fromScript` throws an `ArgumentError`. `lossyScripts` lists these codes and `isLossyScript(code)` tests one.
+
+```dart
+convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.vi);        // Bút-thăng xá-rá-năng gắt-cha-mí
+convertPali('बुद्धं सरणं गच्छामि', Scripts.vi, Scripts.hi); // Bút-thăng xá-rá-năng gắt-cha-mí
+```
+
 ## More Examples
 
 ```dart
@@ -81,7 +94,7 @@ void main() {
 
 ## Vietnamese pronunciation
 
-`convertPaliToVietnamese` writes Pali with Vietnamese spelling so a Vietnamese reader can pronounce it. It is a reading aid, not a translation and not a reversible script: several Pali sounds share one Vietnamese spelling.
+`convertPali(text, Scripts.vi)` is the short way: it returns a string in the traditional chanting style, and keeps any word it cannot read as written. `convertPaliToVietnamese` is the full version, with a choice of style, warnings and syllable alignment. Both write Pali with Vietnamese spelling so a Vietnamese reader can pronounce it. It is a reading aid, not a translation and not a reversible script: several Pali sounds share one Vietnamese spelling.
 
 ```dart
 import 'package:pali_script_convertor/pali_script_convertor.dart';

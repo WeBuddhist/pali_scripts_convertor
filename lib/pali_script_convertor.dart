@@ -1,3 +1,5 @@
+import 'vietnamese.dart';
+
 export 'vietnamese.dart';
 
 class Scripts {
@@ -19,6 +21,9 @@ class Scripts {
   static const String brah = 'br';
   static const String tibt = 'tb';
   static const String cyrl = 'cy';
+
+  /// Lossy, one-way target: a Vietnamese pronunciation aid, not a script.
+  static const String vi = 'vi';
 }
 
 final Map<String, List<List<int>>> _scriptRanges = <String, List<List<int>>>{
@@ -513,7 +518,31 @@ class _PaliConverter {
   }
 }
 
+/// Targets that cannot be converted back. Several Pali sounds share one
+/// Vietnamese spelling, so [Scripts.vi] is valid as `toScript` only.
+const List<String> lossyScripts = <String>[Scripts.vi];
+
+bool isLossyScript(String? script) => lossyScripts.contains(script);
+
+/// `convertPali(text, Scripts.vi)`: always a string, like every other target.
+/// It uses the traditional chanting profile; a word that cannot be read is kept
+/// as written. For profiles, options, warnings and alignment, call
+/// [convertPaliToVietnamese].
+String _vietnameseText(String text, String? fromScript) {
+  final VietnameseResult result = convertPaliToVietnamese(text, profile: 'vi-chant', mode: 'preview', fromScript: fromScript);
+  return result.alignment.map((VietnameseAlignmentUnit unit) => unit.kind == 'unresolved' ? unit.sourceText : unit.text).join();
+}
+
 String convertPali(String text, String toScript, [String? fromScript]) {
+  if (isLossyScript(fromScript)) {
+    throw ArgumentError('$fromScript is a lossy, one-way target and cannot be used as the source script');
+  }
+  if (toScript == Scripts.vi) {
+    if (fromScript != null && !_scriptIndex.containsKey(fromScript)) {
+      throw ArgumentError('Unsupported source script: $fromScript');
+    }
+    return _vietnameseText(text, fromScript);
+  }
   if (!_scriptIndex.containsKey(toScript)) {
     throw ArgumentError('Unsupported target script: $toScript');
   }

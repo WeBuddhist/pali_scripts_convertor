@@ -54,6 +54,22 @@ void main() {
     }
   });
 
+  test('Scripts.vi is a lossy, one-way target of convertPali', () {
+    expect(Scripts.vi, 'vi');
+    expect(lossyScripts, <String>['vi']);
+    expect(isLossyScript(Scripts.vi), isTrue);
+    expect(isLossyScript(Scripts.hi), isFalse);
+    expect(convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.vi), 'Bút-thăng xá-rá-năng gắt-cha-mí');
+    expect(convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.vi, Scripts.ro), 'Bút-thăng xá-rá-năng gắt-cha-mí');
+    expect(convertPali('बुद्धं सरणं गच्छामि', Scripts.vi, Scripts.hi), 'Bút-thăng xá-rá-năng gắt-cha-mí');
+    expect(convertPali('बुद्धं सरणं गच्छामि', Scripts.vi), 'Bút-thăng xá-rá-năng gắt-cha-mí');
+    expect(convertPali('Chapter 1: buddho', Scripts.vi), 'Chắp-têr 1: bút-thô');
+    expect(convertPali('buddho xyz', Scripts.vi), 'bút-thô xyz');
+    expect(convertPali('', Scripts.vi), '');
+    expect(() => convertPali('bút-thô', Scripts.ro, Scripts.vi), throwsA(isA<ArgumentError>()));
+    expect(() => convertPali('buddho', Scripts.vi, 'xx'), throwsA(isA<ArgumentError>()));
+  });
+
   test('matches the JavaScript engine on every golden case', () {
     final Map<String, dynamic> golden =
         jsonDecode(File('test/vietnamese_golden.json').readAsStringSync()) as Map<String, dynamic>;
