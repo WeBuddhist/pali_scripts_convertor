@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local Pāli to Vietnamese reading aid. Keep the original Pāli beside a transparent, unreviewed pronunciation approximation.">
+  <title>Pāli → Vietnamese reading aid</title>
+  <style>
+    :root { color-scheme: light; --paper:#f7f5ef; --card:#fffefa; --ink:#173b32; --muted:#576a62; --line:#d7ddd3; --accent:#235947; --soft:#e9f0e6; --warn:#8b4c15; --warn-bg:#fff4e6; --error:#963b32; --radius:20px; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,textarea,select,input { font:inherit; }
+    button,select { cursor:pointer; }
+    button { border:1px solid var(--line); border-radius:11px; padding:10px 15px; color:var(--ink); background:var(--card); font-weight:600; }
+    button:hover { background:var(--soft); border-color:#a6b9a9; }
+    button:disabled { opacity:.5; cursor:default; }
+    :focus-visible { outline:3px solid #b78135; outline-offset:3px; }
+    .primary { background:var(--accent); color:white; border-color:var(--accent); }
+    .primary:hover { background:#174a38; color:white; }
+    .shell { width:min(1180px,calc(100% - 48px)); margin:0 auto; }
+    header { padding:48px 0 28px; }
+    .eyebrow { font-size:.75rem; text-transform:uppercase; letter-spacing:.16em; color:var(--muted); font-weight:700; margin:0 0 14px; }
+    h1 { font:400 clamp(2rem,4.8vw,3.6rem)/1.12 Georgia,"Times New Roman",serif; letter-spacing:-.035em; margin:0; max-width:850px; }
+    .intro { max-width:750px; margin:20px 0 0; color:var(--muted); font-size:1.05rem; }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:22px; }
+    .local { border:1px solid var(--line); border-radius:999px; padding:6px 12px; white-space:nowrap; font-size:.8rem; color:var(--muted); }
+    main { padding-bottom:48px; }
+    .controls { display:grid; grid-template-columns:minmax(230px,1fr) auto auto; gap:18px; align-items:end; padding:22px; background:var(--soft); border:1px solid var(--line); border-radius:var(--radius); }
+    label { display:block; font-size:.85rem; font-weight:650; margin-bottom:7px; }
+    select { display:block; width:100%; min-height:45px; padding:9px 36px 9px 12px; background:var(--card); border:1px solid #b9c7b9; border-radius:10px; color:var(--ink); }
+    .check { display:flex; align-items:center; gap:9px; min-height:45px; margin:0; font-weight:500; }
+    input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
+    .profile-note { grid-column:1/-1; margin:-5px 0 0; color:var(--muted); font-size:.88rem; }
+    .advanced-settings { grid-column:1/-1; margin-top:0; }
+    .advanced-fields { display:grid; grid-template-columns:minmax(180px,1fr) 2fr; gap:18px; align-items:end; padding-top:13px; }
+    .workspace { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:22px; }
+    .panel { min-width:0; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); overflow:hidden; }
+    .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:20px 22px 15px; }
+    h2 { margin:0; font-size:1.03rem; font-weight:650; }
+    .tag { color:var(--muted); font-size:.75rem; border:1px solid var(--line); border-radius:999px; padding:3px 9px; white-space:nowrap; }
+    .tag.warning { color:var(--warn); background:var(--warn-bg); border-color:#e8cdad; }
+    .tag.error { color:var(--error); background:#fff0ed; border-color:#e8c1bb; }
+    textarea { display:block; border:0; background:transparent; resize:vertical; width:100%; min-height:300px; padding:6px 22px 22px; color:var(--ink); font:1.09rem/1.85 ui-monospace,"SFMono-Regular",Consolas,monospace; }
+    textarea:focus-visible { outline-offset:-4px; }
+    .output { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; min-height:300px; padding:6px 22px 22px; font:1.2rem/1.85 ui-monospace,"SFMono-Regular",Consolas,monospace; }
+    .output.empty { color:var(--muted); font:1rem/1.8 system-ui,sans-serif; }
+    .panel-footer { min-height:59px; display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:12px 22px; border-top:1px solid var(--line); background:#fbfaf5; }
+    .small-button { font-size:.8rem; font-weight:550; padding:5px 10px; }
+    .helper { color:var(--muted); font-size:.8rem; }
+    .review { margin-top:22px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); padding:20px 22px; }
+    .review-title { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    #review-summary { color:var(--muted); margin:8px 0 0; font-size:.9rem; }
+    #issue-list { margin:14px 0 0; padding-left:21px; }
+    #issue-list:empty { display:none; }
+    #issue-list li { padding:5px 0; font-size:.9rem; overflow-wrap:anywhere; }
+    #issue-list strong { font-weight:650; }
+    .issue-count { color:var(--muted); font-size:.8rem; white-space:nowrap; }
+    .legend { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin:26px 0 0; padding:0 3px; color:var(--muted); font-size:.88rem; }
+    .legend h3 { color:var(--ink); font-size:.9rem; margin:0 0 6px; }
+    .legend p { margin:0; }
+    details { margin-top:20px; border-top:1px solid var(--line); padding-top:14px; }
+    summary { cursor:pointer; font-size:.85rem; color:var(--muted); }
+    .details-label { display:block; margin:14px 0 5px; font-weight:600; font-size:.8rem; }
+    .detail-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font:.83rem/1.7 ui-monospace,"SFMono-Regular",Consolas,monospace; max-height:220px; overflow:auto; }
+    footer { border-top:1px solid var(--line); color:var(--muted); padding:17px 0 25px; font-size:.78rem; }
+    [hidden] { display:none !important; }
+    @media(max-width:760px) { .shell{width:calc(100% - 28px)} header{padding-top:28px} .topline{align-items:flex-start} .local{font-size:.68rem} .controls{grid-template-columns:1fr 1fr;padding:17px;gap:12px} .profile-control{grid-column:1/-1} .workspace{grid-template-columns:1fr;gap:16px;margin-top:16px} .legend,.advanced-fields{grid-template-columns:1fr;gap:17px} .profile-note{margin-top:0} .panel-heading{padding:18px 17px 12px} textarea,.output{min-height:230px;padding-left:17px;padding-right:17px} .panel-footer{padding-left:17px;padding-right:17px} .review{padding:17px} .tag{font-size:.68rem} }
+    @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="topline"><p class="eyebrow">Pāli / Tiếng Việt</p><span class="local">Works locally · no uploads</span></div>
+      <h1>Keep the Pāli.<br>Find a Vietnamese reading cue.</h1>
+      <p class="intro">Turn Roman Pāli into a consistent pronunciation aid. Compare it with the original, choose a reading style, and keep the review notes with your text.</p>
+    </header>
+    <main>
+      <section class="controls" aria-label="Reading settings">
+        <div class="profile-control"><label for="profile">Reading profile</label><select id="profile"></select></div>
+        <div><label for="separator">Syllable spacing</label><select id="separator"><option value="-">Hyphens</option><option value=" ">Spaces</option></select></div>
+        <label class="check" for="preview"><input type="checkbox" id="preview"> Allow a marked preview</label>
+        <p class="profile-note" id="profile-note"></p>
+        <details class="advanced-settings"><summary>Pronunciation options</summary><div class="advanced-fields"><div><label for="niggahita">Final ṃ reading</label><select id="niggahita"><option value="profile">Profile default</option><option value="m">m</option><option value="ng">ng</option></select></div><label class="check" for="assimilation"><input type="checkbox" id="assimilation" checked>Adapt ṃ before a consonant within a word</label><div><label for="labial-v">Reading of v</label><select id="labial-v"><option value="v">v</option><option value="glide">Traditional glide (voa, toa)</option></select></div></div></details>
+      </section>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="source-title">
+          <div class="panel-heading"><h2 id="source-title">Original Pāli</h2><span class="tag">Roman script</span></div>
+          <label for="source" hidden>Pāli source text</label>
+          <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="source-title" aria-describedby="source-help">Namo tassa bhagavato arahato sammāsambuddhassa.</textarea>
+          <div class="panel-footer"><span class="helper" id="source-help">Try:</span><button class="small-button" type="button" id="homage-example">Homage</button><button class="small-button" type="button" id="refuge-example">Three refuges</button><span class="helper">Your original stays intact.</span></div>
+        </section>
+        <section class="panel" aria-labelledby="output-title">
+          <div class="panel-heading"><h2 id="output-title">Vietnamese reading aid</h2><span class="tag" id="status">Unreviewed</span></div>
+          <pre class="output" id="output" lang="vi" aria-live="polite"></pre>
+          <div class="panel-footer"><button class="primary small-button" type="button" id="convert">Convert</button><button class="small-button" type="button" id="download" disabled>Export JSON</button><span class="helper" id="output-help">Automatic output · review before use</span></div>
+        </section>
+      </div>
+      <section class="review" aria-labelledby="review-title">
+        <div class="review-title"><h2 id="review-title">Review notes</h2><span class="tag">Not teacher-reviewed</span></div>
+        <p id="review-summary">Choose a profile and convert the text to see its review notes.</p>
+        <ul id="issue-list"></ul>
+        <details><summary>Source and conversion details</summary><span class="details-label">Normalized Pāli</span><pre class="detail-text" id="normalized"></pre><span class="details-label">Record details</span><pre class="detail-text" id="record-details"></pre></details>
+      </section>
+      <section class="legend" aria-label="Reading guide">
+        <div><h3>A cue for pronunciation</h3><p>This is a Vietnamese spelling aid for Pāli sounds. It does not translate the meaning. Keep long vowels <b>ā ī ū</b> distinct from <b>a i u</b>, and learn the aspirated consonants with a teacher.</p></div>
+        <div><h3>Choose a tradition, keep the distinctions</h3><p>Vietnamese spelling can merge sounds that Pāli keeps separate. Profiles make their approximation explicit. They do not choose a chant melody, and automatic conversion does not make a passage teacher-approved.</p></div>
+      </section>
+    </main>
+    <footer id="version">Local Pāli reading aid · generated output remains unreviewed.</footer>
+  </div>
+  <noscript>This local reading aid needs JavaScript enabled. No internet connection is required.</noscript>
+  <script>
+const PaliVietnamese = (() => {
+const __modules = Object.create(null);
+__modules.pali = (() => {
+/**
+ * Loss-aware Roman Pāli normalization and syllable analysis.
+ *
+ * This is an independent implementation; it contains no converter-library code
+ * or pronunciation mappings. All offsets are Unicode CODE-POINT offsets with
+ * exclusive ends, not JavaScript UTF-16 string offsets. Slice with Array.from().
+ *
+ * Assumptions:
+ * - The eight written vowels are nuclei; ai/au are two vowels, not diphthongs.
+ * - kh gh ch jh ṭh ḍh th dh ph bh are single consonant graphemes.
+ * - A single intervocalic consonant starts the following syllable. A medial
+ *   group normally splits before its final consonant. In a group of three, a
+ *   stop or s followed by y/r/v/l stays together as the next onset
+ *   (in-dri-ya, gan-tvā, saṅ-khyā), as Vietnamese teaching tables divide them.
+ *   v+h starts the next syllable (ji-vhā). Groups attested in the standard
+ *   Pāli conjunct inventory are routine; anything else is flagged. No missing
+ *   vowel is ever supplied.
+ * - An apostrophe after an elided final vowel joins the two parts into one
+ *   phonological word (n’atthi, tatr’ime). A quotation mark after a vowel or
+ *   niggahīta (sutaṃ’ti) remains a separator.
+ * - e/o have contextual quantity. The resolved open/closed default is metadata,
+ *   not a claim to settle every recitation tradition. A rendering profile may
+ *   override it. Vowel quantity is distinct from metrical syllable weight.
+ *
+ * Alphabet/quantity references (linguistic facts only, no copied code):
+ * https://learning.pariyatti.org/pluginfile.php/371/mod_page/content/19/EngPaliGrammar_updated2019.pdf
+ * https://ancient-buddhist-texts.net/Textual-Studies/Grammar/The-Pronunciation-of-Pali.htm
+ */
+
+const VOWELS = new Set(['a', 'ā', 'i', 'ī', 'u', 'ū', 'e', 'o']);
+const LONG_VOWELS = new Set(['ā', 'ī', 'ū']);
+const DIGRAPHS = new Set(['kh', 'gh', 'ch', 'jh', 'ṭh', 'ḍh', 'th', 'dh', 'ph', 'bh']);
+const CONSONANTS = new Set([
+  'k', 'kh', 'g', 'gh', 'ṅ', 'c', 'ch', 'j', 'jh', 'ñ',
+  'ṭ', 'ṭh', 'ḍ', 'ḍh', 'ṇ', 't', 'th', 'd', 'dh', 'n',
+  'p', 'ph', 'b', 'bh', 'm', 'y', 'r', 'l', 'v', 's', 'h', 'ḷ', 'ṃ',
+]);
+const HOMORGANIC_STOPS = new Map([
+  ['ṅ', new Set(['k', 'kh', 'g', 'gh'])],
+  ['ñ', new Set(['c', 'ch', 'j', 'jh'])],
+  ['ṇ', new Set(['ṭ', 'ṭh', 'ḍ', 'ḍh'])],
+  ['n', new Set(['t', 'th', 'd', 'dh'])],
+  ['m', new Set(['p', 'ph', 'b', 'bh'])],
+]);
+const GLIDES = new Set(['y', 'r', 'v', 'l']);
+const OBSTRUENTS = new Set([
+  'k', 'kh', 'g', 'gh', 'c', 'ch', 'j', 'jh', 'ṭ', 'ṭh', 'ḍ', 'ḍh',
+  't', 'th', 'd', 'dh', 'p', 'ph', 'b', 'bh', 's',
+]);
+const H_PARTNERS = new Set(['ñ', 'ṇ', 'n', 'm', 'y', 'l', 'ḷ', 'v']);
+const AFTER_H = new Set(['m', 'n', 'ṇ', 'v', 'y']);
+/** Final consonants that ordinary sandhi spelling leaves at a word end (evam eva, etad avoca). */
+const SANDHI_FINALS = new Set(['m', 'd', 'n', 't', 'r', 'ñ']);
+const ELISION_MARKS = new Set(["'", '\u2019', '\u02BC']);
+const HYPHENS = new Set(['-', '\u2010']);
+const CLOSING_QUOTES = new Set(["'", '\u2019', '"', '\u201D']);
+const INLINE_SPACE = /^[ \t\u00A0]$/u;
+const NASAL_LETTERS = new Set(['n', 'ñ', 'ṅ', 'm']);
+/** Older editions mark a sandhi contraction with a circumflex (câ, nâ, sȏ); the vowel is long. */
+const VOWEL_ALIASES = new Map([
+  ['â', 'ā'], ['î', 'ī'], ['û', 'ū'], ['ê', 'e'], ['ô', 'o'], ['ō', 'o'], ['ȏ', 'o'], ['ē', 'e'],
+  ['Â', 'Ā'], ['Î', 'Ī'], ['Û', 'Ū'], ['Ê', 'E'], ['Ô', 'O'], ['Ō', 'O'], ['Ȏ', 'O'], ['Ē', 'E'],
+]);
+const VOWEL_ALIAS_PATTERN = /[âîûêôōȏēÂÎÛÊÔŌȎĒ]/gu;
+const WORD_CHARACTER = /[\p{L}\p{M}]/u;
+const LETTER = /\p{L}/u;
+const MARK = /\p{M}/u;
+const SEGMENTER = new Intl.Segmenter('und', { granularity: 'grapheme' });
+
+/**
+ * Normalize a processing view while retaining the original and its alignment.
+ * `spans` partitions both strings. An unchanged code point has an exact 1:1
+ * span; a composed/reordered group may have a conservative many:many span.
+ * The spelling aliases are ṁ -> ṃ, the older ŋ -> ṃ, and the circumflex or macron
+ * vowels of older editions (â -> ā, î -> ī, û -> ū, ê/ē -> e, ô/ō/ȏ -> o).
+ */
+function normalizePali(raw) {
+  if (typeof raw !== 'string') throw new TypeError('Pāli input must be a string');
+  const chunks = [];
+  const spans = [];
+  let rawOffset = 0;
+  let normalizedOffset = 0;
+
+  for (const { segment } of SEGMENTER.segment(raw)) {
+    const normalized = segment.normalize('NFC')
+      .replace(/[ṁŋ]/g, 'ṃ').replace(/[ṀŊ]/g, 'Ṃ')
+      .replace(VOWEL_ALIAS_PATTERN, letter => VOWEL_ALIASES.get(letter)).normalize('NFC');
+    const before = Array.from(segment);
+    const after = Array.from(normalized);
+    let prefix = 0;
+    while (prefix < before.length && prefix < after.length && before[prefix] === after[prefix]) prefix++;
+    let suffix = 0;
+    while (suffix < before.length - prefix && suffix < after.length - prefix
+      && before[before.length - suffix - 1] === after[after.length - suffix - 1]) suffix++;
+
+    const append = (normalizedStart, normalizedEnd, rawStart, rawEnd) => {
+      spans.push({
+        normalizedStart: normalizedOffset + normalizedStart,
+        normalizedEnd: normalizedOffset + normalizedEnd,
+        rawStart: rawOffset + rawStart,
+        rawEnd: rawOffset + rawEnd,
+      });
+    };
+    for (let i = 0; i < prefix; i++) append(i, i + 1, i, i + 1);
+    if (prefix < after.length - suffix) {
+      append(prefix, after.length - suffix, prefix, before.length - suffix);
+    }
+    for (let i = 0; i < suffix; i++) {
+      const n = after.length - suffix + i;
+      const r = before.length - suffix + i;
+      append(n, n + 1, r, r + 1);
+    }
+    chunks.push(normalized);
+    rawOffset += before.length;
+    normalizedOffset += after.length;
+  }
+  return { raw, normalized: chunks.join(''), spans };
+}
+
+function rawIndex(normalization) {
+  const starts = [];
+  const ends = [];
+  for (const span of normalization.spans) {
+    for (let i = span.normalizedStart; i < span.normalizedEnd; i++) {
+      starts[i] = span.rawStart;
+      ends[i] = span.rawEnd;
+    }
+  }
+  const rawLength = Array.from(normalization.raw).length;
+  return (start, end) => ({
+    rawStart: starts[start] ?? rawLength,
+    rawEnd: end > start ? ends[end - 1] : (starts[start] ?? rawLength),
+  });
+}
+
+function wordCharacterFlags(points, normalization) {
+  const flags = points.map(point => WORD_CHARACTER.test(point));
+  let offset = 0;
+  // Marks belonging to a symbol (for example emoji variation selectors or a
+  // musical stem) stay with that symbol. A standalone mark still raises an
+  // unsupported-mark error, and marks on letters remain inside their word.
+  for (const { segment } of SEGMENTER.segment(normalization.normalized)) {
+    const chars = Array.from(segment);
+    if (!chars.some(char => LETTER.test(char)) && chars.some(char => !MARK.test(char))) {
+      for (let i = 0; i < chars.length; i++) if (MARK.test(chars[i])) flags[offset + i] = false;
+    }
+    offset += chars.length;
+  }
+
+  const raw = Array.from(normalization.raw);
+  for (const span of normalization.spans) {
+    if (span.normalizedEnd - span.normalizedStart <= 1) continue;
+    const first = flags[span.normalizedStart];
+    if (flags.slice(span.normalizedStart, span.normalizedEnd).every(flag => flag === first)) continue;
+    // A normalization atom is indivisible for source ownership. In particular,
+    // U+1D15E canonically expands into a symbol plus combining mark: splitting
+    // them into separate tokens would give both tokens the same original span.
+    const original = raw.slice(span.rawStart, span.rawEnd);
+    const word = original.some(char => LETTER.test(char)) || original.every(char => MARK.test(char));
+    flags.fill(word, span.normalizedStart, span.normalizedEnd);
+  }
+  // Markdown footnote references such as [^f1] are not Pāli.
+  for (let i = 0; i < points.length - 2; i++) {
+    if (points[i] !== '[' || points[i + 1] !== '^') continue;
+    let end = i + 2;
+    while (end < points.length && end - i <= 24 && points[end] !== ']' && !/\s/u.test(points[end])) end++;
+    if (points[end] === ']') flags.fill(false, i, end + 1);
+  }
+  const letterAt = index => flags[index] && LETTER.test(points[index] ?? '');
+  for (let i = 1; i < points.length - 1; i++) {
+    if (flags[i] || !letterAt(i - 1)) continue;
+    const before = points[i - 1].toLowerCase();
+    // An apostrophe after a consonant marks an elided vowel: the consonant
+    // belongs to the following syllable, also when editions put a space after
+    // the apostrophe (n' atthi, yass' indriyāni).
+    if (ELISION_MARKS.has(points[i]) && CONSONANTS.has(before) && before !== 'ṃ') {
+      let next = i + 1;
+      while (next < points.length && INLINE_SPACE.test(points[next])) next++;
+      if (letterAt(next)) { flags.fill(true, i, next); continue; }
+    }
+    // A hyphen between letters is editorial: na-ppasahati, eva-m-esa, sammā-sambuddho.
+    if (HYPHENS.has(points[i]) && letterAt(i + 1)) { flags[i] = true; continue; }
+    // A quotation closed against sandhi: “…unnata”nti is read unnatanti.
+    if (CLOSING_QUOTES.has(points[i]) && VOWELS.has(before) && letterAt(i + 1) && letterAt(i + 2)
+      && NASAL_LETTERS.has(points[i + 1].toLowerCase()) && !VOWELS.has(points[i + 2].toLowerCase())) flags[i] = true;
+  }
+  return flags;
+}
+
+function issue(code, message, severity, sourceStart, sourceEnd, rawRange) {
+  return { code, message, severity, sourceStart, sourceEnd, ...rawRange(sourceStart, sourceEnd) };
+}
+
+function readGraphemes(points, start, end, rawRange) {
+  const graphemes = [];
+  for (let i = start; i < end;) {
+    const pair = points.slice(i, Math.min(i + 2, end)).join('').toLowerCase();
+    const width = DIGRAPHS.has(pair) ? 2 : 1;
+    const text = points.slice(i, i + width).join('');
+    const value = text.toLowerCase();
+    const kind = VOWELS.has(value) ? 'vowel' : CONSONANTS.has(value) ? 'consonant'
+      : (ELISION_MARKS.has(value) || HYPHENS.has(value) || CLOSING_QUOTES.has(value) || INLINE_SPACE.test(value)) ? 'elision' : 'unknown';
+    graphemes.push({ text, value, kind, sourceStart: i, sourceEnd: i + width, ...rawRange(i, i + width) });
+    i += width;
+  }
+  return graphemes;
+}
+
+function routineMedialPair(left, right) {
+  // Geminates, matching stop+aspirate, homorganic nasal+stop, and niggahīta,
+  // then the other conjuncts of the standard inventory: consonant + y/r/v/l
+  // (ty, dr, tv, ly), s + consonant (sm, st, sn), and the groups with h
+  // (ñh, ṇh, mh, yh, lh, ḷh, vh, hm, hv).
+  return left === right || (DIGRAPHS.has(right) && right.slice(0, -1) === left)
+    || HOMORGANIC_STOPS.get(left)?.has(right) || left === 'ṃ'
+    || (left === 'n' && HOMORGANIC_STOPS.get('ṅ').has(right)) // editions that write n for ṅ
+    || (GLIDES.has(right) && left !== 'ṃ') || left === 's'
+    || (right === 'h' && H_PARTNERS.has(left)) || (left === 'h' && AFTER_H.has(right));
+}
+
+function routineOnset(onset) {
+  const values = onset.map(grapheme => grapheme.value);
+  if (values.length === 2) {
+    const [first, second] = values;
+    return (GLIDES.has(second) && first !== 'ṃ') || first === 's'
+      || (second === 'h' && H_PARTNERS.has(first));
+  }
+  // s + stop + glide, as in strī-type loans.
+  return values.length === 3 && values[0] === 's' && OBSTRUENTS.has(values[1]) && GLIDES.has(values[2]);
+}
+
+function joinText(graphemes) {
+  return graphemes.map(grapheme => grapheme.text).join('');
+}
+
+function syllabify(graphemes, issues, rawRange) {
+  const vowels = [];
+  for (let i = 0; i < graphemes.length; i++) if (graphemes[i].kind === 'vowel') vowels.push(i);
+  const first = graphemes[0];
+  const last = graphemes[graphemes.length - 1];
+  const add = (code, message, severity, group) => {
+    issues.push(issue(code, message, severity, group[0].sourceStart, group[group.length - 1].sourceEnd, rawRange));
+  };
+  if (vowels.length === 0) {
+    issues.push(issue('NO_VOWEL', 'No written Pāli vowel; the sequence is preserved without an invented pronunciation.',
+      'error', first.sourceStart, last.sourceEnd, rawRange));
+    return [];
+  }
+
+  let onset = graphemes.slice(0, vowels[0]);
+  if (onset.some(g => g.value === 'ṃ')) {
+    add('NIGGAHITA_ONSET', 'Niggahīta occurs before the first vowel and cannot be treated as an ordinary onset.', 'error', onset);
+  }
+  if (onset.length > 1 && !routineOnset(onset)) {
+    add('COMPLEX_ONSET', 'An unusual initial consonant cluster is preserved; its pronunciation needs profile review.', 'warning', onset);
+  }
+
+  const syllables = [];
+  for (let i = 0; i < vowels.length; i++) {
+    const vowel = graphemes[vowels[i]];
+    const nextVowel = vowels[i + 1];
+    const between = graphemes.slice(vowels[i] + 1, nextVowel ?? graphemes.length);
+    let coda = [];
+    let nextOnset = [];
+
+    if (nextVowel === undefined) {
+      coda = between;
+      if (coda.length > 1) {
+        add('COMPLEX_FINAL_CLUSTER', 'A final consonant cluster is preserved; check elision, source spelling, or missing vowels.', 'warning', coda);
+      } else if (coda.length === 1 && coda[0].value !== 'ṃ') {
+        const sandhi = SANDHI_FINALS.has(coda[0].value);
+        add('FINAL_CONSONANT', sandhi
+          ? 'A word-final sandhi consonant is preserved as written.'
+          : 'A final consonant other than niggahīta is preserved; check source spelling or elision.',
+          sandhi ? 'info' : 'warning', coda);
+      }
+    } else if (between.length === 1) {
+      if (between[0].value === 'ṃ') {
+        coda = between;
+        add('NIGGAHITA_BEFORE_VOWEL', 'Niggahīta before a following vowel is retained as a coda; review this boundary.', 'warning', between);
+      } else {
+        nextOnset = between;
+      }
+    } else if (between.length >= 2) {
+      if (between[between.length - 1].value === 'ṃ') {
+        // Never silently move niggahīta into the following syllable's onset.
+        coda = between;
+        add('NIGGAHITA_POSITION', 'A consonant sequence ending in niggahīta before a vowel needs source review.', 'error', between);
+      } else {
+        const values = between.map(grapheme => grapheme.value);
+        // Niggahīta always closes its syllable; whatever follows starts the next (sīsaṃ-nhātā).
+        const afterNiggahita = values.length > 2 && values[0] === 'ṃ';
+        const keepPair = (values.length === 3 && GLIDES.has(values[2]) && OBSTRUENTS.has(values[1]))
+          // v, and h before a glide, cannot close a Vietnamese syllable: they start the next one.
+          || (values.length === 2 && (values[0] === 'v' || (values[0] === 'h' && GLIDES.has(values[1]))));
+        coda = afterNiggahita ? between.slice(0, 1) : between.slice(0, keepPair ? -2 : -1);
+        nextOnset = afterNiggahita ? between.slice(1) : between.slice(keepPair ? -2 : -1);
+        if (between.length > 2) {
+          if (!(afterNiggahita ? routineOnset(nextOnset) : keepPair && routineMedialPair(values[0], values[1]))) {
+            add('COMPLEX_CLUSTER', 'A cluster of three or more consonant graphemes is provisionally split; review the boundary.', 'warning', between);
+          }
+        } else if (!routineMedialPair(between[0].value, between[1].value)) {
+          add('CLUSTER_REVIEW', 'This consonant pair is provisionally split across syllables; review profile-specific pronunciation.', 'warning', between);
+        }
+        if (coda.slice(1).some(g => g.value === 'ṃ')) {
+          add('NIGGAHITA_POSITION', 'Niggahīta follows another consonant inside a provisional coda; review the source.', 'error', coda);
+        }
+      }
+    }
+
+    const members = [...onset, vowel, ...coda];
+    const sourceStart = members[0].sourceStart;
+    const sourceEnd = members[members.length - 1].sourceEnd;
+    const contextual = vowel.value === 'e' || vowel.value === 'o';
+    const writtenLength = LONG_VOWELS.has(vowel.value) ? 'long' : 'short';
+    const resolvedVowelLength = contextual ? (coda.length ? 'short' : 'long') : writtenLength;
+    syllables.push({
+      text: joinText(members),
+      onset: joinText(onset),
+      vowel: vowel.text,
+      coda: joinText(coda),
+      vowelLength: contextual ? 'contextual' : writtenLength,
+      resolvedVowelLength,
+      vowelLengthBasis: contextual ? (coda.length ? 'closed-syllable-default' : 'open-syllable-default') : 'written-vowel',
+      sourceStart, sourceEnd, ...rawRange(sourceStart, sourceEnd),
+      onsetGraphemes: onset,
+      vowelGrapheme: vowel,
+      codaGraphemes: coda,
+      graphemes: members,
+    });
+    onset = nextOnset;
+  }
+  // Warnings that cover a boundary are visible on both affected syllables.
+  for (const syllable of syllables) {
+    syllable.issues = issues.filter(item => item.sourceStart < syllable.sourceEnd && item.sourceEnd > syllable.sourceStart);
+  }
+  return syllables;
+}
+
+/**
+ * Analyze normalized words and separators without changing case or spelling.
+ * All Unicode letters/marks belong to word tokens, including unsupported ones.
+ * Unknown letters abort syllabification of that word and carry error issues.
+ * Separators (including whitespace, punctuation, digits, and emoji) are retained.
+ * `options` is reserved; rendering/profile/strict policies belong to the caller.
+ */
+function analyzePali(text, options = {}) {
+  void options;
+  const normalization = normalizePali(text);
+  const points = Array.from(normalization.normalized);
+  const wordFlags = wordCharacterFlags(points, normalization);
+  const rawRange = rawIndex(normalization);
+  const tokens = [];
+  const issues = [];
+
+  for (let start = 0; start < points.length;) {
+    const word = wordFlags[start];
+    let end = start + 1;
+    while (end < points.length && wordFlags[end] === word) end++;
+    const token = {
+      type: word ? 'word' : 'separator',
+      text: points.slice(start, end).join(''),
+      start, end, ...rawRange(start, end),
+    };
+    if (word) {
+      token.graphemes = readGraphemes(points, start, end, rawRange);
+      token.issues = [];
+      for (const grapheme of token.graphemes) {
+        if (grapheme.kind !== 'unknown') continue;
+        const isLetter = LETTER.test(grapheme.text);
+        token.issues.push(issue(isLetter ? 'UNSUPPORTED_LETTER' : 'UNSUPPORTED_MARK',
+          `Unsupported ${isLetter ? 'letter' : 'combining mark'} ${JSON.stringify(grapheme.text)}; the word is preserved.`,
+          'error', grapheme.sourceStart, grapheme.sourceEnd, rawRange));
+      }
+      // Elision apostrophes stay in the token and its source range but are not sounds.
+      const sounds = token.graphemes.filter(grapheme => grapheme.kind !== 'elision');
+      token.syllables = token.issues.length ? [] : syllabify(sounds, token.issues, rawRange);
+      issues.push(...token.issues);
+    }
+    tokens.push(token);
+    start = end;
+  }
+  return { ...normalization, tokens, issues };
+}
+
+return Object.freeze({ "normalizePali": normalizePali, "analyzePali": analyzePali });
+})();
+__modules.profiles = (() => {
+/**
+ * Research-derived reading conventions, not a universal Vietnamese Pali standard.
+ * See MAPPING.md and docs/SOURCES.md for the basis of each choice.
+ * Mapping dictionaries are data; there is no sequential global replacement of output.
+ */
+const commonOnsets = {
+  k: 'c', kh: 'kh', g: 'g', gh: 'g', 'ṅ': 'ng',
+  c: 'ch', ch: 'ch', j: 'gi', jh: 'gi', 'ñ': 'nh',
+  'ṭ': 't', 'ṭh': 'th', 'ḍ': 'đ', 'ḍh': 'đ', 'ṇ': 'n',
+  t: 't', th: 'th', d: 'đ', dh: 'đ', n: 'n',
+  p: 'p', ph: 'ph', b: 'b', bh: 'b', m: 'm',
+  y: 'y', r: 'r', l: 'l', v: 'v', s: 'x', h: 'h', 'ḷ': 'l'
+};
+
+function freezeProfile(profile) {
+  Object.freeze(profile.onsets);
+  Object.freeze(profile.vowels);
+  Object.freeze(profile.legend);
+  return Object.freeze(profile);
+}
+
+const PROFILES = Object.freeze({
+  'vi-study': freezeProfile({
+    id: 'vi-study', version: '0.3.0', label: 'Vietnamese study aid',
+    description: 'Hybrid Vietnamese/Pāli spelling retaining ā, ī, ū; inspired by existing learner readings, with explicit corrections and loss reporting.',
+    onsets: {...commonOnsets},
+    vowels: {a: 'a', 'ā': 'ā', i: 'i', 'ī': 'ī', u: 'u', 'ū': 'ū', e: 'ê', o: 'ô'},
+    shortOpenAccent: false, shortClosedA: 'a', niggahita: 'm',
+    palatalNasalCoda: 'n', lateralCoda: 'l',
+    legend: [
+      'ā, ī, ū retain the original long-vowel marks. Read them longer than a, i, u.',
+      'An acute accent on a stop-closed syllable is a reading cue, not a Pāli lexical tone.',
+      'gh before i/ī/e keeps Pāli g distinct from the Vietnamese gi spelling used for j.',
+      'Aspirated and retroflex distinctions remain in phoneme metadata; these spellings approximate them.',
+      'Final ṃ uses m in this profile. Written m and ṃ remain distinct in the source and metadata.',
+      'kv is spelled qu. An elision apostrophe (n’atthi) is read through and not shown.'
+    ]
+  }),
+  'vi-chant': freezeProfile({
+    id: 'vi-chant', version: '0.3.0', label: 'Vietnamese chanting aid',
+    description: 'A consistent traditional-style approximation informed by Hộ Pháp and Vietnamese chanting examples; not a verbatim reproduction of one book.',
+    onsets: {...commonOnsets, gh: 'gh', j: 'ch', jh: 'ch', dh: 'th', 'ḍh': 'th', bh: 'ph', y: 'gi'},
+    vowels: {a: 'a', 'ā': 'a', i: 'i', 'ī': 'i', u: 'u', 'ū': 'u', e: 'ê', o: 'ô'},
+    shortOpenAccent: true, shortClosedA: 'ă', niggahita: 'ng',
+    palatalNasalCoda: 'nh', lateralCoda: 'n',
+    legend: [
+      'Open short a, i, u use á, í, ú; long ā, ī, ū use a, i, u. Duration is also retained in metadata.',
+      'Short a in a closed syllable uses ă. An acute accent also marks a stop closure.',
+      'Traditional bh→ph and dh→th are approximations; learn aspiration and voicing with audio or a teacher.',
+      'Final ṃ uses ng (ăng, ing, ung). The spelling ing is an intentional nasal cue.',
+      'c, ch, j and jh all use ch; a syllable-final ñ uses nh after a, i, e (anh, inh, ênh) and a final l uses n.',
+      'Vietnamese accent marks are reading cues, not a prescription for chant melody.'
+    ]
+  })
+});
+
+/** Articulatory features preserve distinctions that a Vietnamese spelling may merge. */
+const PALI_FEATURES = Object.freeze(Object.fromEntries([
+  ['k','velar','stop',false,false], ['kh','velar','stop',false,true],
+  ['g','velar','stop',true,false], ['gh','velar','stop',true,true], ['ṅ','velar','nasal',true,false],
+  ['c','palatal','stop',false,false], ['ch','palatal','stop',false,true],
+  ['j','palatal','stop',true,false], ['jh','palatal','stop',true,true], ['ñ','palatal','nasal',true,false],
+  ['ṭ','retroflex','stop',false,false], ['ṭh','retroflex','stop',false,true],
+  ['ḍ','retroflex','stop',true,false], ['ḍh','retroflex','stop',true,true], ['ṇ','retroflex','nasal',true,false],
+  ['t','dental','stop',false,false], ['th','dental','stop',false,true],
+  ['d','dental','stop',true,false], ['dh','dental','stop',true,true], ['n','dental','nasal',true,false],
+  ['p','labial','stop',false,false], ['ph','labial','stop',false,true],
+  ['b','labial','stop',true,false], ['bh','labial','stop',true,true], ['m','labial','nasal',true,false],
+  ['y','palatal','approximant',true,false], ['r','coronal','rhotic',true,false],
+  ['l','dental','lateral',true,false], ['v','labial','approximant',true,false],
+  ['s','dental','sibilant',false,false], ['h','glottal','fricative',true,false],
+  ['ḷ','retroflex','lateral',true,false], ['ṃ','contextual','niggahita',true,false]
+].map(([pali,place,manner,voiced,aspirated]) => [pali, Object.freeze({pali,place,manner,voiced,aspirated})])));
+
+function addAcute(vowel) {
+  return (vowel.normalize('NFD') + '\u0301').normalize('NFC');
+}
+
+return Object.freeze({ "PROFILES": PROFILES, "PALI_FEATURES": PALI_FEATURES, "addAcute": addAcute });
+})();
+__modules.index = (() => {
+const { analyzePali, normalizePali } = __modules.pali;
+const { PROFILES, PALI_FEATURES, addAcute } = __modules.profiles;
+
+
+const ENGINE_VERSION = '0.3.0';
+
+const FRONT_VOWELS = new Set(['i', 'ī', 'e']);
+const VELARS = new Set(['k', 'kh', 'g', 'gh']);
+const PALATALS = new Set(['c', 'ch', 'j', 'jh']);
+const DENTALS_RETROFLEXES = new Set(['t', 'th', 'd', 'dh', 'ṭ', 'ṭh', 'ḍ', 'ḍh']);
+const LABIALS = new Set(['p', 'ph', 'b', 'bh']);
+const PALATAL_RIME_VOWELS = new Set(['a', 'ā', 'i', 'ī', 'e']);
+/** Vietnamese medial-glide letter written before each vowel (oa, uê, uy). */
+const GLIDE_MEDIAL = Object.freeze({a: 'o', 'ā': 'o', e: 'u', i: 'u', 'ī': 'u'});
+const NASALS = new Set(['ṅ', 'ñ', 'ṇ', 'n', 'm', 'ṃ']);
+
+function codePointLength(text) { return Array.from(text).length; }
+
+function makeIssue(code, message, severity, span, extra = {}) {
+  return {code, message, severity, sourceStart: span.sourceStart, sourceEnd: span.sourceEnd,
+    rawStart: span.rawStart, rawEnd: span.rawEnd, ...extra};
+}
+
+function featuresFor(grapheme, role) {
+  const feature = PALI_FEATURES[grapheme.value];
+  return {...(feature ?? {pali: grapheme.value, manner: 'vowel'}), role,
+    sourceStart: grapheme.sourceStart, sourceEnd: grapheme.sourceEnd};
+}
+
+function onsetReading(grapheme, vowel, adjacentToVowel, profile, issues, ruleIds) {
+  const p = grapheme.value;
+  let text = profile.onsets[p];
+  if (text === undefined) {
+    issues.push(makeIssue('UNMAPPED_ONSET', 'This onset has no pronunciation rule.', 'error', grapheme));
+    return '';
+  }
+  // These distinctions are still present in phoneme metadata and original text.
+  if (PALI_FEATURES[p]?.aspirated) {
+    issues.push(makeIssue('ASPIRATION_APPROXIMATION',
+      'Vietnamese spelling does not fully specify this aspirated Pāli consonant; use the pronunciation legend.',
+      'info', grapheme, {phoneme: p}));
+  }
+  if (PALI_FEATURES[p]?.place === 'retroflex') {
+    issues.push(makeIssue('RETROFLEX_APPROXIMATION',
+      'The reading aid uses an approximate Vietnamese consonant; retain the retroflex tongue position.',
+      'info', grapheme, {phoneme: p}));
+  }
+  if (p === 'j' || p === 'jh' || p === 'y' || p === 'v') {
+    issues.push(makeIssue('REGIONAL_READING_CUE',
+      'This Vietnamese cue is convention- and accent-dependent; its Pāli sound is retained in phoneme metadata.',
+      'info', grapheme, {phoneme: p}));
+  }
+  if (adjacentToVowel && FRONT_VOWELS.has(vowel)) {
+    if (p === 'k') text = 'k';
+    if (p === 'g' || (p === 'gh' && profile.id === 'vi-study')) text = 'gh';
+    if (p === 'ṅ') text = 'ngh';
+    if (['k', 'g', 'gh', 'ṅ'].includes(p)) ruleIds.push('onset.front-vowel-spelling');
+  }
+  ruleIds.push(`onset.${p}`);
+  return text;
+}
+
+/** Vietnamese has the rimes anh, inh, ênh but no unh or ônh. */
+function palatalNasal(vowel, profile) {
+  return profile.palatalNasalCoda === 'nh' && PALATAL_RIME_VOWELS.has(vowel) ? 'nh' : 'n';
+}
+
+function assimilatedNiggahita(nextOnset, fallback, vowel, profile) {
+  if (!nextOnset) return fallback;
+  if (VELARS.has(nextOnset) || nextOnset === 'ṅ') return 'ng';
+  if (PALATALS.has(nextOnset) || nextOnset === 'ñ') return palatalNasal(vowel, profile);
+  if (DENTALS_RETROFLEXES.has(nextOnset) || ['n', 'ṇ'].includes(nextOnset)) return 'n';
+  if (LABIALS.has(nextOnset) || nextOnset === 'm') return 'm';
+  return fallback;
+}
+
+function codaReading(grapheme, vowel, nextOnset, profile, options, issues, ruleIds) {
+  const p = grapheme.value;
+  if (p === 'ṃ') {
+    const fallback = options.niggahita === 'profile' ? profile.niggahita : options.niggahita;
+    const text = options.assimilateNiggahita ? assimilatedNiggahita(nextOnset, fallback, vowel, profile) : fallback;
+    ruleIds.push(text === fallback ? `niggahita.${fallback}` : `niggahita.assimilated-${text}`);
+    return {text, stop: false};
+  }
+  if (VELARS.has(p)) {
+    ruleIds.push(FRONT_VOWELS.has(vowel) ? 'coda.velar-front-ch' : 'coda.velar-c');
+    return {text: FRONT_VOWELS.has(vowel) ? 'ch' : 'c', stop: true};
+  }
+  if (PALATALS.has(p) || DENTALS_RETROFLEXES.has(p) || p === 's') {
+    ruleIds.push(p === 's' ? 'coda.s-approximation-t' : 'coda.coronal-t');
+    if (p === 's') issues.push(makeIssue('S_CODA_APPROXIMATION',
+      'A syllable-final s uses the traditional stop-like t reading cue; it is not an IPA transcription.', 'info', grapheme));
+    return {text: 't', stop: true};
+  }
+  if (LABIALS.has(p)) {
+    ruleIds.push('coda.labial-p');
+    return {text: 'p', stop: true};
+  }
+  if (NASALS.has(p)) {
+    if (p === 'n' && VELARS.has(nextOnset)) {
+      // Editions without ṅ write "sangha"; n before a velar stop is the velar nasal.
+      ruleIds.push('coda.n-before-velar-ng');
+      issues.push(makeIssue('N_BEFORE_VELAR',
+        'Written n before a velar stop is read as the velar nasal ng (the source probably stands for ṅ).',
+        'info', grapheme, {phoneme: p}));
+      return {text: 'ng', stop: false};
+    }
+    const text = p === 'ṅ' ? 'ng' : p === 'm' ? 'm' : p === 'ñ' ? palatalNasal(vowel, profile) : 'n';
+    ruleIds.push(text === 'nh' ? 'coda.palatal-nasal-nh' : `coda.nasal-${p}`);
+    if ((p === 'ñ' && text === 'n') || p === 'ṇ') issues.push(makeIssue('NASAL_PLACE_APPROXIMATION',
+      'This nasal uses n in the selected reading convention; the original place of articulation is retained in metadata.',
+      'info', grapheme, {phoneme: p}));
+    return {text, stop: false};
+  }
+  if (p === 'y') {
+    // A coda glide is not a second vowel nucleus. Before the following y onset,
+    // for example, both source y units must remain represented (ey-ya).
+    ruleIds.push('coda.y-offglide');
+    return {text: ['i', 'ī'].includes(vowel) ? 'y' : 'i', stop: false};
+  }
+  if (p === 'h' && nextOnset === 'm') {
+    // brahma is recited bramha in the living traditions, and Vietnamese cannot
+    // end a syllable in h. The source keeps hm; only the reading changes.
+    ruleIds.push('coda.hm-read-mh');
+    issues.push(makeIssue('HM_READ_AS_MH',
+      'Written hm is read mh, as in traditional recitation (brahma → bram-ha).', 'info', grapheme, {phoneme: p}));
+    return {text: 'm', stop: false};
+  }
+  if (p === 'l' || p === 'ḷ') {
+    // ll, ly, lh and ḷh are ordinary Pāli conjuncts. Vietnamese has no final l:
+    // traditional chanting books write n (salla → xan-lá); study keeps l.
+    ruleIds.push(`coda.lateral-${profile.lateralCoda}`);
+    issues.push(makeIssue('LATERAL_CODA_APPROXIMATION', profile.lateralCoda === 'n'
+      ? 'A syllable-final l uses the traditional n cue; keep the tongue in the l position.'
+      : 'A syllable-final l is kept as written; Vietnamese spelling has no final l.',
+      'info', grapheme, {phoneme: p}));
+    return {text: profile.lateralCoda, stop: false};
+  }
+  if (['r', 'h', 'v'].includes(p)) {
+    issues.push(makeIssue('NON_VIETNAMESE_CODA',
+      'This coda has no ordinary Vietnamese spelling equivalent. It is retained rather than deleted or supplied with a vowel.',
+      'warning', grapheme, {phoneme: p}));
+    ruleIds.push('coda.retained-for-review');
+    return {text: p, stop: false};
+  }
+  issues.push(makeIssue('UNMAPPED_CODA', 'This coda has no pronunciation rule.', 'error', grapheme));
+  return {text: '', stop: false};
+}
+
+function renderSyllable(syllable, nextSyllable, profile, options, previousSyllable) {
+  const issues = [];
+  const ruleIds = [];
+  const vowel = syllable.vowelGrapheme.value;
+  const nextOnset = nextSyllable?.onsetGraphemes[0]?.value;
+  const onsetValues = syllable.onsetGraphemes.map(g => g.value);
+  const onsetParts = syllable.onsetGraphemes.map((g, index, all) =>
+    onsetReading(g, vowel, index === all.length - 1, profile, issues, ruleIds));
+  const lastOnset = onsetValues.length - 1;
+  // h + m is read m + h (see the coda rule): this syllable begins with the h.
+  if (onsetValues.length === 1 && onsetValues[0] === 'm' && previousSyllable?.codaGraphemes.at(-1)?.value === 'h') {
+    onsetParts[0] = 'h';
+    ruleIds.push('onset.hm-read-mh');
+  }
+  // Vietnamese medial glide: optional traditional w-like v (va → voa, tvā → toa).
+  let medial = '';
+  if (options.labialV === 'glide' && onsetValues[lastOnset] === 'v' && GLIDE_MEDIAL[vowel]) {
+    medial = GLIDE_MEDIAL[vowel];
+    if (lastOnset > 0) onsetParts[lastOnset] = '';
+    ruleIds.push('onset.v-glide');
+  }
+  // k + v is the ordinary Vietnamese qu in every configuration.
+  if (lastOnset > 0 && onsetValues[lastOnset] === 'v' && onsetValues[lastOnset - 1] === 'k') {
+    onsetParts[lastOnset - 1] = 'q';
+    onsetParts[lastOnset] = 'u';
+    medial = '';
+    ruleIds.push('onset.kv-qu');
+  }
+  let onset = onsetParts.join('') + medial;
+  const coda = syllable.codaGraphemes.map(g =>
+    codaReading(g, vowel, nextOnset, profile, options, issues, ruleIds));
+  let nucleus = profile.vowels[vowel];
+  if (vowel === 'a' && coda.length) {
+    // The Vietnamese rime anh is already short; ănh is not a Vietnamese spelling.
+    nucleus = coda[0].text === 'nh' ? 'a' : profile.shortClosedA;
+    ruleIds.push(`vowel.short-a-closed-${nucleus}`);
+  }
+  // After a written medial u the vowel i is spelled y (uy), as in Vietnamese.
+  if (medial === 'u' && (vowel === 'i' || vowel === 'ī') && coda[0]?.text !== 'y') nucleus = nucleus.replace('i', 'y').replace('ī', 'ȳ');
+  if (profile.id === 'vi-chant' && syllable.codaGraphemes.length === 1
+    && syllable.codaGraphemes[0].value === 'y' && ['a', 'e'].includes(vowel)) {
+    nucleus = 'â';
+    coda[0].text = 'y';
+    ruleIds.push('chant.ay-ey-glide-cue');
+    issues.push(makeIssue('GLIDE_NUCLEUS_APPROXIMATION',
+      'This traditional ây cue approximates an a/e plus y sequence; the original vowel remains in metadata.',
+      'info', syllable));
+  }
+  const stopClosed = coda.some(c => c.stop);
+  const shortOpen = profile.shortOpenAccent && !coda.length && ['a', 'i', 'u'].includes(vowel);
+  if (stopClosed || shortOpen) {
+    nucleus = addAcute(nucleus);
+    ruleIds.push(stopClosed ? 'cue.stop-closure-acute' : 'cue.short-open-acute');
+  }
+  if (profile.id === 'vi-chant' && coda.length && ['ī', 'ū'].includes(vowel)) {
+    issues.push(makeIssue('VOWEL_LENGTH_DISPLAY_MERGER',
+      'This traditional spelling can look identical to a short-vowel syllable. Read the long vowel indicated in the original and quantity metadata.',
+      'info', syllable.vowelGrapheme));
+  }
+  ruleIds.push(`vowel.${vowel}`);
+  // gi already contains the ordinary Vietnamese i spelling. Long ī in the study
+  // profile is intentionally retained: giī keeps the source quantity visible.
+  if (onset.endsWith('gi') && (vowel === 'i' || (vowel === 'ī' && profile.id === 'vi-chant'))) {
+    onset = onset.slice(0, -1);
+    ruleIds.push('onset.gi-i-contraction');
+  }
+  const text = (onset + nucleus + coda.map(c => c.text).join('')).normalize('NFC');
+  return {text, issues, ruleIds, features: {
+    orthographicVowel: vowel,
+    vowelLength: syllable.vowelLength,
+    resolvedVowelLength: syllable.resolvedVowelLength,
+    vowelLengthBasis: syllable.vowelLengthBasis,
+    stopClosed,
+    phonemes: [
+      ...syllable.onsetGraphemes.map(g => featuresFor(g, 'onset')),
+      featuresFor(syllable.vowelGrapheme, 'vowel'),
+      ...syllable.codaGraphemes.map(g => featuresFor(g, 'coda'))
+    ]
+  }};
+}
+
+function displayCase(parts, sourceWord) {
+  const letters = Array.from(sourceWord).filter(c => /\p{L}/u.test(c));
+  if (!letters.length) return parts;
+  const allUpper = letters.every(c => c === c.toUpperCase() && c !== c.toLowerCase());
+  const initialUpper = letters[0] === letters[0].toUpperCase() && letters[0] !== letters[0].toLowerCase();
+  return parts.map((part, index) => {
+    let text = part.text;
+    if (allUpper) text = text.toUpperCase();
+    else if (initialUpper && index === 0 && text) {
+      const cp = Array.from(text);
+      text = cp[0].toUpperCase() + cp.slice(1).join('');
+    }
+    return {...part, text: text.normalize('NFC')};
+  });
+}
+
+/**
+ * Convert arbitrary supported Roman Pāli into a named Vietnamese reading aid.
+ * All offsets count Unicode code points. The original input is never modified.
+ * A complete conversion is not teacher approval. Warnings remain review tasks.
+ */
+function convertPaliToVietnamese(text, options = {}) {
+  if (typeof text !== 'string') throw new TypeError('Pāli input must be a string');
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('Conversion options must be an object');
+  }
+  const allowedKeys = new Set(['profile', 'mode', 'syllableSeparator', 'niggahita', 'assimilateNiggahita', 'labialV']);
+  for (const key of Object.keys(options)) {
+    if (!allowedKeys.has(key)) throw new RangeError(`Unknown conversion option: ${key}`);
+  }
+  const config = {
+    profile: options.profile === undefined ? 'vi-study' : options.profile,
+    mode: options.mode === undefined ? 'strict' : options.mode,
+    syllableSeparator: options.syllableSeparator === undefined ? '-' : options.syllableSeparator,
+    niggahita: options.niggahita === undefined ? 'profile' : options.niggahita,
+    assimilateNiggahita: options.assimilateNiggahita === undefined ? true : options.assimilateNiggahita,
+    labialV: options.labialV === undefined ? 'v' : options.labialV
+  };
+  if (typeof config.profile !== 'string') throw new TypeError('profile must be a string');
+  if (!Object.hasOwn(PROFILES, config.profile)) throw new RangeError(`Unsupported pronunciation profile: ${config.profile}`);
+  if (!['strict', 'preview'].includes(config.mode)) throw new RangeError(`Unsupported mode: ${config.mode}`);
+  if (!['profile', 'm', 'ng'].includes(config.niggahita)) throw new RangeError('niggahita must be profile, m, or ng');
+  if (!['v', 'glide'].includes(config.labialV)) throw new RangeError('labialV must be v or glide');
+  if (typeof config.assimilateNiggahita !== 'boolean') throw new TypeError('assimilateNiggahita must be boolean');
+  if (typeof config.syllableSeparator !== 'string' || codePointLength(config.syllableSeparator) > 8
+    || /[\p{L}\p{M}\p{N}\r\n]/u.test(config.syllableSeparator)) {
+    throw new TypeError('syllableSeparator must be at most eight punctuation/space characters, without line breaks');
+  }
+  const profile = PROFILES[config.profile];
+  const analysis = analyzePali(text);
+  const rawPoints = Array.from(text);
+  const normalizedPoints = Array.from(analysis.normalized);
+  const normalizationChanges = analysis.spans.flatMap(span => {
+    const before = rawPoints.slice(span.rawStart, span.rawEnd).join('');
+    const after = normalizedPoints.slice(span.normalizedStart, span.normalizedEnd).join('');
+    if (before === after) return [];
+    const nfc = before.normalize('NFC');
+    const alias = /[ṁṀŋŊâîûêôōȏēÂÎÛÊÔŌȎĒ]/u.test(nfc);
+    return [{...span, before, after, kind: alias ? (before === nfc ? 'niggahita-alias' : 'nfc-and-niggahita-alias') : 'nfc'}];
+  });
+  const issues = [...analysis.issues];
+  const alignment = [];
+  const output = [];
+  let outputOffset = 0;
+  let words = 0;
+  let convertedWords = 0;
+  let convertedSyllables = 0;
+  const append = (piece, source, kind, extra = {}) => {
+    const outputStart = outputOffset;
+    outputOffset += codePointLength(piece);
+    output.push(piece);
+    alignment.push({kind, sourceStart: source.sourceStart, sourceEnd: source.sourceEnd,
+      rawStart: source.rawStart, rawEnd: source.rawEnd,
+      outputStart, outputEnd: outputOffset, sourceText: source.text, text: piece, ...extra});
+  };
+  const appendUnresolved = token => {
+    append(`⟦${token.text}⟧`, {sourceStart:token.start, sourceEnd:token.end,
+      rawStart:token.rawStart, rawEnd:token.rawEnd, text:token.text}, 'unresolved', {ruleIds:[]});
+  };
+
+  for (const token of analysis.tokens) {
+    if (token.type === 'separator') {
+      append(token.text, {sourceStart:token.start, sourceEnd:token.end, rawStart:token.rawStart,
+        rawEnd:token.rawEnd, text:token.text}, 'separator', {ruleIds:['separator.preserve']});
+      continue;
+    }
+    words++;
+    if (token.issues.some(item => item.severity === 'error') || !token.syllables.length) {
+      appendUnresolved(token);
+      continue;
+    }
+    const parts = token.syllables.map((syllable, i) => renderSyllable(syllable, token.syllables[i + 1], profile, config, token.syllables[i - 1]));
+    issues.push(...parts.flatMap(part => part.issues));
+    if (parts.some(part => part.issues.some(item => item.severity === 'error'))) {
+      appendUnresolved(token);
+      continue;
+    }
+    const cased = displayCase(parts, token.text);
+    cased.forEach((part, i) => {
+      const syllable = token.syllables[i];
+      if (i > 0 && config.syllableSeparator) {
+        append(config.syllableSeparator, {sourceStart:syllable.sourceStart,sourceEnd:syllable.sourceStart,
+          rawStart:syllable.rawStart,rawEnd:syllable.rawStart,text:''}, 'syllable-separator', {ruleIds:['format.syllable-separator']});
+      }
+      append(part.text, syllable, 'syllable', {ruleIds:part.ruleIds, features:part.features});
+      convertedSyllables++;
+    });
+    convertedWords++;
+  }
+
+  const previewText = output.join('');
+  const errorCount = issues.filter(item => item.severity === 'error').length;
+  const warningCount = issues.filter(item => item.severity === 'warning').length;
+  const infoCount = issues.filter(item => item.severity === 'info').length;
+  return {
+    sourceText:text, normalizedText:analysis.normalized, profile:profile.id,
+    profileVersion:profile.version, engineVersion:ENGINE_VERSION,
+    conversionStatus:errorCount ? (config.mode === 'strict' ? 'rejected' : 'partial') : 'complete',
+    reviewStatus:'unreviewed', needsReview:errorCount > 0 || warningCount > 0,
+    phoneticText:errorCount && config.mode === 'strict' ? null : previewText,
+    previewText, offsetUnit:'unicode_code_point', alignmentText:'previewText',
+    normalizationSpans:analysis.spans, normalizationChanges, alignment, issues,
+    configuration:{...config, boundaryPolicy:'within-word-only'},
+    counts:{sourceCodePoints:codePointLength(text),normalizedCodePoints:codePointLength(analysis.normalized),
+      outputCodePoints:outputOffset, words, convertedWords, unresolvedWords:words-convertedWords,
+      syllables:convertedSyllables, errorCount, warningCount, infoCount}
+  };
+}
+
+return Object.freeze({ "analyzePali": analyzePali, "normalizePali": normalizePali, "PROFILES": PROFILES, "ENGINE_VERSION": ENGINE_VERSION, "convertPaliToVietnamese": convertPaliToVietnamese });
+})();
+return __modules.index;
+})();
+
+(() => {
+  'use strict';
+  const byId = (id) => document.getElementById(id);
+  const source = byId('source');
+  const profile = byId('profile');
+  const separator = byId('separator');
+  const preview = byId('preview');
+  const niggahita = byId('niggahita');
+  const assimilation = byId('assimilation');
+  const labialV = byId('labial-v');
+  const output = byId('output');
+  const status = byId('status');
+  const download = byId('download');
+  const availableProfiles = Object.values(PaliVietnamese.PROFILES);
+  let lastResult = null;
+  let scheduled = null;
+
+  for (const item of availableProfiles) {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.label;
+    profile.append(option);
+  }
+  if (availableProfiles.some((item) => item.id === 'vi-study')) profile.value = 'vi-study';
+
+  function render() {
+    clearTimeout(scheduled);
+    const selected = availableProfiles.find((item) => item.id === profile.value);
+    byId('profile-note').textContent = selected ? selected.description : '';
+    try {
+      lastResult = PaliVietnamese.convertPaliToVietnamese(source.value, {
+        profile: profile.value,
+        mode: preview.checked ? 'preview' : 'strict',
+        syllableSeparator: separator.value,
+        niggahita: niggahita.value,
+        assimilateNiggahita: assimilation.checked,
+        labialV: labialV.value,
+      });
+      const rejected = lastResult.conversionStatus === 'rejected';
+      const partial = lastResult.conversionStatus === 'partial';
+      output.classList.toggle('empty', rejected || !source.value);
+      output.textContent = rejected
+        ? 'Some input needs correction. Review the notes below, or enable a marked preview to inspect the supported parts.'
+        : (lastResult.phoneticText ?? lastResult.previewText) || 'Your reading aid will appear here.';
+      status.textContent = rejected ? 'Source needs review' : partial ? 'Marked preview' : 'Converted · unreviewed';
+      status.className = `tag${rejected ? ' error' : partial ? ' warning' : ''}`;
+      byId('output-help').textContent = partial ? 'Preview includes unresolved input.' : 'Automatic output · review before use';
+      byId('review-summary').textContent = rejected
+        ? 'No complete reading was issued. The exported record keeps the source, issues and a reviewable preview.'
+        : partial
+          ? 'This is a partial preview. Resolve the notes before using it as a complete reading.'
+          : 'Conversion completed. The reading is still unreviewed; a teacher should check pronunciation and chanting style.';
+      const list = byId('issue-list');
+      list.replaceChildren();
+      const groupedIssues = new Map();
+      for (const issue of lastResult.issues) {
+        const key = JSON.stringify([issue.code, issue.severity, issue.message]);
+        const group = groupedIssues.get(key);
+        if (group) group.count += 1;
+        else groupedIssues.set(key, { issue, count: 1 });
+      }
+      for (const { issue, count } of groupedIssues.values()) {
+        const item = document.createElement('li');
+        const label = document.createElement('strong');
+        label.textContent = `${issue.severity}: `;
+        item.append(label, document.createTextNode(issue.message));
+        const occurrences = document.createElement('span');
+        occurrences.className = 'issue-count';
+        occurrences.textContent = ` · ${count} occurrence${count === 1 ? '' : 's'}`;
+        item.append(occurrences);
+        list.append(item);
+      }
+      byId('normalized').textContent = lastResult.normalizedText;
+      byId('record-details').textContent = JSON.stringify({
+        profile: lastResult.profile,
+        profileVersion: lastResult.profileVersion,
+        engineVersion: lastResult.engineVersion,
+        conversionStatus: lastResult.conversionStatus,
+        reviewStatus: lastResult.reviewStatus,
+        offsetUnit: lastResult.offsetUnit,
+        counts: lastResult.counts,
+        configuration: lastResult.configuration,
+      }, null, 2);
+      byId('version').textContent = `Engine ${lastResult.engineVersion} · ${lastResult.profile} ${lastResult.profileVersion} · review status: ${lastResult.reviewStatus}`;
+      download.disabled = false;
+    } catch (error) {
+      lastResult = null;
+      output.classList.add('empty');
+      output.textContent = 'The reading could not be generated.';
+      status.textContent = 'Conversion error';
+      status.className = 'tag error';
+      byId('review-summary').textContent = error.message;
+      byId('issue-list').replaceChildren();
+      byId('normalized').textContent = '';
+      byId('record-details').textContent = '';
+      download.disabled = true;
+    }
+  }
+
+  byId('convert').addEventListener('click', render);
+  profile.addEventListener('change', render);
+  separator.addEventListener('change', render);
+  preview.addEventListener('change', render);
+  niggahita.addEventListener('change', render);
+  assimilation.addEventListener('change', render);
+  labialV.addEventListener('change', render);
+  source.addEventListener('input', () => {
+    clearTimeout(scheduled);
+    download.disabled = true;
+    scheduled = setTimeout(render, 180);
+  });
+  byId('homage-example').addEventListener('click', () => {
+    source.value = 'Namo tassa bhagavato arahato sammāsambuddhassa.';
+    render();
+  });
+  byId('refuge-example').addEventListener('click', () => {
+    source.value = 'Buddhaṃ saraṇaṃ gacchāmi.\nDhammaṃ saraṇaṃ gacchāmi.\nSaṅghaṃ saraṇaṃ gacchāmi.';
+    render();
+  });
+  download.addEventListener('click', () => {
+    if (!lastResult) return;
+    const blob = new Blob([JSON.stringify(lastResult, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `pali-reading-${lastResult.profile}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  render();
+})();
+  </script>
+</body>
+</html>

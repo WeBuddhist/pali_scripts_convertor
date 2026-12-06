@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.2.0
+
+- The Vietnamese pronunciation engine now lives in this package, in `vietnamese/`: source, tests, command-line tool, demo and documentation. It is no longer built from a separate repository.
+- Engine 0.3.0: reads older edition styles of Roman text (`n' atthi`, `eva-m-esa`, `nâdhigacchati`, footnote markers) and reads `brahma` as `bram-ha`. Details in `vietnamese/CHANGELOG.md`.
+- New command `pali-vi` for text files and JSONL records.
+- Repository, homepage and issue links point to WeBuddhist.
+
+## 1.1.0
+
+- Added `convertPaliToVietnamese(text, options)`: a Vietnamese pronunciation aid from Pali in any supported script.
+- `npm test` runs the tests; it used to call itself.
+
+## 1.0.x
+
+- Script conversion between 18 scripts with `convertPali` and `SCRIPTS`.
