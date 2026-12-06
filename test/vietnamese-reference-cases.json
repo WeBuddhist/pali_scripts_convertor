@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 1,
+  "profileVersion": "0.2.0",
+  "provenance": "Hand-derived from the declared package profiles, independently of the renderer. These are specification checks, not copied third-party pronunciation records or expert-certified chant transcriptions. Source IDs refer to docs/SOURCES.md.",
+  "defaults": {
+    "syllableSeparator": "-",
+    "assimilateNiggahita": true
+  },
+  "cases": [
+    {
+      "id": "eight-vowels",
+      "input": "a ā i ī u ū e o",
+      "expected": {
+        "vi-study": "a ā i ī u ū ê ô",
+        "vi-chant": "á a í i ú u ê ô"
+      },
+      "reason": "All eight written vowels; study preserves macrons and chant distinguishes open short-vowel cues.",
+      "basis": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "ordinary-open-syllables",
+      "input": "namo",
+      "expected": {
+        "vi-study": "na-mô",
+        "vi-chant": "ná-mô"
+      },
+      "reason": "Short open a differs by profile; o maps to ô.",
+      "basis": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "s-coda-and-short-a",
+      "input": "tassa",
+      "expected": {
+        "vi-study": "tát-xa",
+        "vi-chant": "tắt-xá"
+      },
+      "reason": "Source s coda becomes the approximate t coda; stop closure receives acute, and closed a differs by profile.",
+      "basis": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "bh-and-consistent-v",
+      "input": "bhagavato",
+      "expected": {
+        "vi-study": "ba-ga-va-tô",
+        "vi-chant": "phá-gá-vá-tô"
+      },
+      "reason": "Different bh conventions and deliberately consistent v mapping.",
+      "basis": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "voiced-aspirate-and-final-niggahita",
+      "input": "buddhaṃ",
+      "expected": {
+        "vi-study": "bút-đam",
+        "vi-chant": "bút-thăng"
+      },
+      "reason": "Split bud-dhaṃ; preserve the actual ending while applying the profile's dh and final ṃ choices.",
+      "basis": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "written-m-versus-niggahita",
+      "input": "dhammaṃ",
+      "expected": {
+        "vi-study": "đam-mam",
+        "vi-chant": "thăm-măng"
+      },
+      "reason": "The written m coda remains m; only the distinct final ṃ takes the profile's niggahīta spelling.",
+      "basis": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "id": "front-vowel-velar-coda",
+      "input": "bhikkhu",
+      "expected": {
+        "vi-study": "bích-khu",
+        "vi-chant": "phích-khú"
+      },
+      "reason": "Split bhik-khu; k coda after i uses ch and an acute mark without changing the original phoneme.",
+      "basis": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "id": "contextual-e-and-long-a",
+      "input": "mettā",
+      "expected": {
+        "vi-study": "mết-tā",
+        "vi-chant": "mết-ta"
+      },
+      "reason": "Closed e is rendered ê with the stop cue; the source long ā remains distinct in study.",
+      "basis": [
+        "S1",
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "id": "palatal-nasal-onset-versus-coda",
+      "input": "añña",
+      "expected": {
+        "vi-study": "an-nha",
+        "vi-chant": "anh-nhá"
+      },
+      "reason": "Study keeps the learner coda ñ→n; chant uses the traditional ñ→nh (rime anh), which also replaces closed ă.",
+      "basis": [
+        "S1",
+        "S2",
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "id": "velar-before-front-vowel",
+      "input": "giri",
+      "expected": {
+        "vi-study": "ghi-ri",
+        "vi-chant": "ghí-rí"
+      },
+      "reason": "Vietnamese orthographic adjustment keeps Pāli g+i distinct from the gi cue for j.",
+      "basis": [
+        "S1",
+        "package spelling decision"
+      ]
+    },
+    {
+      "id": "gi-short-i-contraction",
+      "input": "jita",
+      "expected": {
+        "vi-study": "gi-ta",
+        "vi-chant": "chí-tá"
+      },
+      "reason": "Study contracts mapped gi plus i; chant uses its distinct j mapping.",
+      "basis": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "gi-long-i-retention",
+      "input": "jīva",
+      "expected": {
+        "vi-study": "giī-va",
+        "vi-chant": "chi-vá"
+      },
+      "reason": "Do not remove the macron from the long ī when rendering study's gi onset.",
+      "basis": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "y-profile-choice",
+      "input": "yāna",
+      "expected": {
+        "vi-study": "yā-na",
+        "vi-chant": "gia-ná"
+      },
+      "reason": "Profile-specific y cue; long ā remains visible only in study's spelling.",
+      "basis": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "retroflex-aspirate-loss",
+      "input": "ṭhāna",
+      "expected": {
+        "vi-study": "thā-na",
+        "vi-chant": "tha-ná"
+      },
+      "reason": "Retroflex place is retained as source metadata even though the display uses th.",
+      "basis": [
+        "S2",
+        "S3",
+        "S5"
+      ]
+    },
+    {
+      "id": "within-word-niggahita-assimilation",
+      "input": "saṃgha",
+      "expected": {
+        "vi-study": "xang-ga",
+        "vi-chant": "xăng-ghá"
+      },
+      "reason": "With assimilation enabled, niggahīta before gh renders ng; profile-specific gh and a choices still apply.",
+      "basis": [
+        "S1",
+        "S2",
+        "package nasal policy"
+      ]
+    },
+    {
+      "id": "long-vowel-with-stop-cue",
+      "input": "svākkhāta",
+      "expected": {
+        "vi-study": "xvā́c-khā-ta",
+        "vi-chant": "xvác-kha-tá"
+      },
+      "reason": "A stop-closed long ā retains its macron in study and also takes acute; the complex onset is preserved for review.",
+      "basis": [
+        "S1",
+        "S5",
+        "package cluster policy"
+      ]
+    },
+    {
+      "id": "ey-glide-and-following-y-onset",
+      "input": "kareyya",
+      "expected": {
+        "vi-study": "ca-rêi-ya",
+        "vi-chant": "cá-rây-giá"
+      },
+      "reason": "Study ey→êi and traditional-style chant ey→ây are coda-glide cues; retain the next y onset and three source syllables.",
+      "basis": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "ay-glide-overrides-closed-a",
+      "input": "mayhaṃ",
+      "expected": {
+        "vi-study": "mai-ham",
+        "vi-chant": "mây-hăng"
+      },
+      "reason": "The selected chant ay→ây cue overrides generic short-closed-a→ă; the glide does not add a syllable.",
+      "basis": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "id": "iy-retains-coda-y",
+      "input": "bhiyyo",
+      "expected": {
+        "vi-study": "biy-yô",
+        "vi-chant": "phiy-giô"
+      },
+      "reason": "Retain coda y after i instead of producing ii; the second y remains the following onset.",
+      "basis": [
+        "S1",
+        "package glide policy"
+      ]
+    },
+    {
+      "id": "uy-glide",
+      "input": "tuyhaṃ",
+      "expected": {
+        "vi-study": "tui-ham",
+        "vi-chant": "tui-hăng"
+      },
+      "reason": "Both profiles use ui as a glide cue within one syllable; final niggahīta still follows the selected profile.",
+      "basis": [
+        "S1",
+        "package glide policy"
+      ]
+    },
+    {
+      "id": "stop-glide-cluster-after-nasal",
+      "input": "indriya",
+      "expected": {
+        "vi-study": "in-đri-ya",
+        "vi-chant": "in-đrí-giá"
+      },
+      "reason": "A three-consonant group keeps d+r together as the next onset; the first syllable ends in the nasal, not in a stop.",
+      "basis": [
+        "S2",
+        "S7"
+      ]
+    },
+    {
+      "id": "absolutive-tvaa",
+      "input": "gantvā",
+      "expected": {
+        "vi-study": "gan-tvā",
+        "vi-chant": "găn-tva"
+      },
+      "reason": "n closes the first syllable and t+v begin the next.",
+      "basis": [
+        "S2"
+      ]
+    },
+    {
+      "id": "palatal-nasal-before-stop",
+      "input": "pañca",
+      "expected": {
+        "vi-study": "pan-cha",
+        "vi-chant": "panh-chá"
+      },
+      "reason": "Chant coda ñ→nh after a.",
+      "basis": [
+        "S2",
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "id": "palatal-nasal-after-back-vowel",
+      "input": "puñña",
+      "expected": {
+        "vi-study": "pun-nha",
+        "vi-chant": "pun-nhá"
+      },
+      "reason": "Vietnamese has no rime unh, so coda ñ after u stays n in both profiles.",
+      "basis": [
+        "S3",
+        "package spelling decision"
+      ]
+    },
+    {
+      "id": "jh-reading",
+      "input": "jhāna",
+      "expected": {
+        "vi-study": "giā-na",
+        "vi-chant": "cha-ná"
+      },
+      "reason": "Chant reads jh with the same ch cue as j, as in the worked examples of the teaching table.",
+      "basis": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "lateral-coda",
+      "input": "salla",
+      "expected": {
+        "vi-study": "xal-la",
+        "vi-chant": "xăn-lá"
+      },
+      "reason": "Study keeps the written l coda; chant uses the traditional n cue.",
+      "basis": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "vh-onset",
+      "input": "jivhā",
+      "expected": {
+        "vi-study": "gi-vhā",
+        "vi-chant": "chí-vha"
+      },
+      "reason": "v+h begin the following syllable; no non-Vietnamese v coda is produced.",
+      "basis": [
+        "S2"
+      ]
+    },
+    {
+      "id": "kv-as-qu",
+      "input": "kvaci",
+      "expected": {
+        "vi-study": "qua-chi",
+        "vi-chant": "quá-chí"
+      },
+      "reason": "k+v is spelled with Vietnamese qu.",
+      "basis": [
+        "S2"
+      ]
+    },
+    {
+      "id": "elision-apostrophe",
+      "input": "n’atthi",
+      "expected": {
+        "vi-study": "nát-thi",
+        "vi-chant": "nắt-thí"
+      },
+      "reason": "The consonant left by an elided vowel joins the following syllable; the apostrophe is not a sound.",
+      "basis": [
+        "S5",
+        "package elision policy"
+      ]
+    },
+    {
+      "id": "n-for-velar-nasal",
+      "input": "sangho",
+      "expected": {
+        "vi-study": "xang-gô",
+        "vi-chant": "xăng-ghô"
+      },
+      "reason": "Editions that write n before a velar stop are read with ng.",
+      "basis": [
+        "S7"
+      ]
+    },
+    {
+      "id": "s-before-nasal",
+      "input": "tasmā",
+      "expected": {
+        "vi-study": "tát-mā",
+        "vi-chant": "tắt-ma"
+      },
+      "reason": "s closing a syllable before m keeps the stop-like t cue.",
+      "basis": [
+        "S2"
+      ]
+    }
+  ]
+}
