@@ -12,6 +12,10 @@ This branch carries the Dart/Flutter package (`pubspec.yaml`, `lib/`) next to th
 - Initial Dart package release with Flutter-compatible API.
 - Added `convertPali()` and `Scripts` constants matching the JS package behavior.
 
+## JavaScript 1.2.1
+
+- `convertPaliToVietnamese`: Roman text containing a stray danda or foreign digit (`sabbadā. ॥3॥`) is no longer sent through the script converter.
+
 ## JavaScript 1.2.0
 
 - The Vietnamese pronunciation engine now lives in this package, in `vietnamese/`: source, tests, command-line tool, demo and documentation.
