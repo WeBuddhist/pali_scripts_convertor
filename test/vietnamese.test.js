@@ -68,3 +68,9 @@ test("older edition styles of Roman text are read", () => {
   assert.equal(result.phoneticText, "pá-pá-hi-nắt-xá nắt-thí cha-gá-rá-tô phá-giăng[^f1], xa-ranh chá xa-rá-tô nhắt-va na-thí-gắt-chá-tí.");
   assert.equal(chant("Brahmā eva-m-esa").phoneticText, "Brăm-ha ê-vá-mê-xá");
 });
+
+test("Roman text with a stray danda is not sent through the script converter", () => {
+  const result = chant("Nisinno sirisampanno, Sobhito munipuṅgavo. ॥6॥");
+  assert.equal(result.romanText, "Nisinno sirisampanno, Sobhito munipuṅgavo. ॥6॥");
+  assert.equal(result.phoneticText, "Ní-xin-nô xí-rí-xăm-păn-nô, Xô-phí-tô mú-ní-pung-gá-vô. ॥6॥");
+});
