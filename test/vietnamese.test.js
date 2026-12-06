@@ -58,5 +58,13 @@ test("engine options pass through and bad arguments are refused", () => {
   assert.throws(() => convertPaliToVietnamese("buddho", { fromScript: "xx" }), /Unsupported source script/);
   assert.throws(() => convertPaliToVietnamese("buddho", { profile: "nope" }));
   assert.deepEqual(Object.keys(VIETNAMESE_PROFILES), ["vi-study", "vi-chant"]);
-  assert.equal(VIETNAMESE_ENGINE_VERSION, "0.2.0");
+  assert.equal(VIETNAMESE_ENGINE_VERSION, "0.3.0");
+});
+
+test("older edition styles of Roman text are read", () => {
+  const verse = "papahīnassa n' atthi jāgarato bhayaṃ[^f1], sārañ ca sārato ñatvā nâdhigacchati.";
+  const result = chant(verse);
+  assert.equal(result.conversionStatus, "complete");
+  assert.equal(result.phoneticText, "pá-pá-hi-nắt-xá nắt-thí cha-gá-rá-tô phá-giăng[^f1], xa-ranh chá xa-rá-tô nhắt-va na-thí-gắt-chá-tí.");
+  assert.equal(chant("Brahmā eva-m-esa").phoneticText, "Brăm-ha ê-vá-mê-xá");
 });

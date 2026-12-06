@@ -1,6 +1,6 @@
 # Vietnamese reading profiles
 
-**Specification version: 0.2.0.** These profiles generate pronunciation aids for Roman Pāli. They do not translate the meaning of a passage. Neither profile is a Vietnamese transcription standard, a phonetic alphabet, or an exact reproduction of a particular chanting book.
+**Specification version: 0.3.0.** These profiles generate pronunciation aids for Roman Pāli. They do not translate the meaning of a passage. Neither profile is a Vietnamese transcription standard, a phonetic alphabet, or an exact reproduction of a particular chanting book.
 
 `vi-study` is the default because it keeps the written long vowels `ā ī ū` visible. `vi-chant` offers a consistent selection of traditional-style Vietnamese chanting spellings. Both are deliberately approximate. Keep the original Pāli available beside the output; the original and the per-phoneme information preserve distinctions that the displayed reading merges.
 
@@ -126,10 +126,15 @@ Chant's short `ay → ây` rule overrides its ordinary closed-`a → ă` rule. I
 * One consonant between vowels begins the next syllable. Two consonants divide between them: `bud-dha`, `tas-mā`, `kat-vā`, `bhad-ra`. The first syllable is closed, which matches its metrical weight.
 * Three consonants ending in `y r v l` after a stop or `s` keep that pair together: `in-dri-ya`, `gan-tvā`, `saṅ-khyā`, `bhas-trā`. Version 0.1.0 wrote `ind-ri-ya → ínt-ri-ya`; **S2** teaches `in-dri-giá` and `găn-tvoa`, and **S7** writes `tín drí giô`.
 * `v` + `h` begin the next syllable (`ji-vhā`), following **S2** `á-vha`. This avoids a final `v`, which Vietnamese cannot spell.
-* `h` + `m` (`brahma`) divides as `brah-ma` and keeps a review warning. **S2** writes `brah-má-ná`; many recitation traditions say `bram-ha`. This is left for the teaching community to decide.
+* `h` + `m` (`brahma`) is read `m` + `h`: `bram-ha` in study, `brăm-há` in chant. The living recitation traditions say `bramha`, and Vietnamese cannot end a syllable in `h` (**S8**). **S2** prints `brah-má-ná`, which a Vietnamese reader cannot pronounce as written. The source text and the alignment keep `hm`; the result reports `HM_READ_AS_MH`.
+* `v`, and `h` before `y r v l`, never close a syllable: `u-da-ya-vya-yaṃ`, `ā-ru-hya`, `ba-hvā-bā-dho`.
+* Niggahīta always closes its syllable: `sī-saṃ-nhā-tā`.
 * The conjuncts of the standard inventory, as listed in **S2**, are routine and raise no warning. A group outside it is still converted and flagged.
-* An apostrophe (`'`, `’`, `ʼ`) directly after a consonant other than `ṃ` and directly before a letter marks an elided vowel. The two parts are one phonological word: `n’atthi → nat-thi`, `tatr’ime → tat-ri-me`. The apostrophe is not shown in the reading. After a vowel or `ṃ` the mark is treated as a quotation mark (`sutaṃ’ti`).
-* `ṁ` and the older `ŋ` are aliases of `ṃ`. No other spelling is repaired.
+* An apostrophe (`'`, `’`, `ʼ`) directly after a consonant other than `ṃ` and directly before a letter marks an elided vowel. The two parts are one phonological word: `n’atthi → nat-thi`, `tatr’ime → tat-ri-me`. A space after the apostrophe, as older editions print it, makes no difference: `n' atthi`, `yass' indriyāni`. The apostrophe is not shown in the reading. After a vowel or `ṃ` the mark is treated as a quotation mark (`sutaṃ’ti`).
+* A hyphen between two letters is editorial and is read through: `na-ppasahati → nap-pa-sa-ha-ti`, `eva-m-esa → e-va-me-sa`, `sammā-sambuddho`.
+* A quotation mark between a vowel and a nasal that begins a cluster is sandhi and is read through: `unnata’nti → un-na-tan-ti`. The closing mark is not shown.
+* Markdown footnote markers such as `[^f1]` are passed through unchanged.
+* `ṁ` and the older `ŋ` are aliases of `ṃ`. The circumflex and macron vowels of older editions are aliases too: `â → ā`, `î → ī`, `û → ū`, `ê ē → e`, `ô ō ȏ → o`. No other spelling is repaired.
 
 ## 4. Niggahīta: `ṃ` and its spelling alias `ṁ`
 

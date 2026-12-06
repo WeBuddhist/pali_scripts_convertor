@@ -1,4 +1,4 @@
-// Pāli → Vietnamese pronunciation engine 0.2.0.
+// Pāli → Vietnamese pronunciation engine 0.3.0.
 // Generated with esbuild from https://github.com/WeBuddhist/pali-vietnamese-pronunciation (src/), MIT licence.
 // Do not edit by hand: change the source there and rebuild with `npm run build:vietnamese`.
 var __defProp = Object.defineProperty;
@@ -102,8 +102,31 @@ var OBSTRUENTS = /* @__PURE__ */ new Set([
 ]);
 var H_PARTNERS = /* @__PURE__ */ new Set(["ñ", "ṇ", "n", "m", "y", "l", "ḷ", "v"]);
 var AFTER_H = /* @__PURE__ */ new Set(["m", "n", "ṇ", "v", "y"]);
-var SANDHI_FINALS = /* @__PURE__ */ new Set(["m", "d", "n", "t", "r"]);
+var SANDHI_FINALS = /* @__PURE__ */ new Set(["m", "d", "n", "t", "r", "ñ"]);
 var ELISION_MARKS = /* @__PURE__ */ new Set(["'", "’", "ʼ"]);
+var HYPHENS = /* @__PURE__ */ new Set(["-", "‐"]);
+var CLOSING_QUOTES = /* @__PURE__ */ new Set(["'", "’", '"', "”"]);
+var INLINE_SPACE = /^[ \t\u00A0]$/u;
+var NASAL_LETTERS = /* @__PURE__ */ new Set(["n", "ñ", "ṅ", "m"]);
+var VOWEL_ALIASES = /* @__PURE__ */ new Map([
+  ["â", "ā"],
+  ["î", "ī"],
+  ["û", "ū"],
+  ["ê", "e"],
+  ["ô", "o"],
+  ["ō", "o"],
+  ["ȏ", "o"],
+  ["ē", "e"],
+  ["Â", "Ā"],
+  ["Î", "Ī"],
+  ["Û", "Ū"],
+  ["Ê", "E"],
+  ["Ô", "O"],
+  ["Ō", "O"],
+  ["Ȏ", "O"],
+  ["Ē", "E"]
+]);
+var VOWEL_ALIAS_PATTERN = /[âîûêôōȏēÂÎÛÊÔŌȎĒ]/gu;
 var WORD_CHARACTER = /[\p{L}\p{M}]/u;
 var LETTER = /\p{L}/u;
 var MARK = /\p{M}/u;
@@ -115,7 +138,7 @@ function normalizePali(raw) {
   let rawOffset = 0;
   let normalizedOffset = 0;
   for (const { segment } of SEGMENTER.segment(raw)) {
-    const normalized = segment.normalize("NFC").replace(/[ṁŋ]/g, "ṃ").replace(/[ṀŊ]/g, "Ṃ").normalize("NFC");
+    const normalized = segment.normalize("NFC").replace(/[ṁŋ]/g, "ṃ").replace(/[ṀŊ]/g, "Ṃ").replace(VOWEL_ALIAS_PATTERN, (letter) => VOWEL_ALIASES.get(letter)).normalize("NFC");
     const before = Array.from(segment);
     const after = Array.from(normalized);
     let prefix = 0;
@@ -179,10 +202,29 @@ function wordCharacterFlags(points, normalization) {
     const word = original.some((char) => LETTER.test(char)) || original.every((char) => MARK.test(char));
     flags.fill(word, span.normalizedStart, span.normalizedEnd);
   }
+  for (let i = 0; i < points.length - 2; i++) {
+    if (points[i] !== "[" || points[i + 1] !== "^") continue;
+    let end = i + 2;
+    while (end < points.length && end - i <= 24 && points[end] !== "]" && !/\s/u.test(points[end])) end++;
+    if (points[end] === "]") flags.fill(false, i, end + 1);
+  }
+  const letterAt = (index) => flags[index] && LETTER.test(points[index] ?? "");
   for (let i = 1; i < points.length - 1; i++) {
-    if (!ELISION_MARKS.has(points[i]) || !flags[i - 1] || !flags[i + 1]) continue;
+    if (flags[i] || !letterAt(i - 1)) continue;
     const before = points[i - 1].toLowerCase();
-    if (LETTER.test(points[i + 1]) && CONSONANTS.has(before) && before !== "ṃ") flags[i] = true;
+    if (ELISION_MARKS.has(points[i]) && CONSONANTS.has(before) && before !== "ṃ") {
+      let next = i + 1;
+      while (next < points.length && INLINE_SPACE.test(points[next])) next++;
+      if (letterAt(next)) {
+        flags.fill(true, i, next);
+        continue;
+      }
+    }
+    if (HYPHENS.has(points[i]) && letterAt(i + 1)) {
+      flags[i] = true;
+      continue;
+    }
+    if (CLOSING_QUOTES.has(points[i]) && VOWELS.has(before) && letterAt(i + 1) && letterAt(i + 2) && NASAL_LETTERS.has(points[i + 1].toLowerCase()) && !VOWELS.has(points[i + 2].toLowerCase())) flags[i] = true;
   }
   return flags;
 }
@@ -196,7 +238,7 @@ function readGraphemes(points, start, end, rawRange) {
     const width = DIGRAPHS.has(pair) ? 2 : 1;
     const text = points.slice(i, i + width).join("");
     const value = text.toLowerCase();
-    const kind = VOWELS.has(value) ? "vowel" : CONSONANTS.has(value) ? "consonant" : ELISION_MARKS.has(value) ? "elision" : "unknown";
+    const kind = VOWELS.has(value) ? "vowel" : CONSONANTS.has(value) ? "consonant" : ELISION_MARKS.has(value) || HYPHENS.has(value) || CLOSING_QUOTES.has(value) || INLINE_SPACE.test(value) ? "elision" : "unknown";
     graphemes.push({ text, value, kind, sourceStart: i, sourceEnd: i + width, ...rawRange(i, i + width) });
     i += width;
   }
@@ -275,11 +317,12 @@ function syllabify(graphemes, issues, rawRange) {
         add("NIGGAHITA_POSITION", "A consonant sequence ending in niggahīta before a vowel needs source review.", "error", between);
       } else {
         const values = between.map((grapheme) => grapheme.value);
-        const keepPair = values.length === 3 && GLIDES.has(values[2]) && OBSTRUENTS.has(values[1]) || values.length === 2 && values[0] === "v" && values[1] === "h";
-        coda = between.slice(0, keepPair ? -2 : -1);
-        nextOnset = between.slice(keepPair ? -2 : -1);
+        const afterNiggahita = values.length > 2 && values[0] === "ṃ";
+        const keepPair = values.length === 3 && GLIDES.has(values[2]) && OBSTRUENTS.has(values[1]) || values.length === 2 && (values[0] === "v" || values[0] === "h" && GLIDES.has(values[1]));
+        coda = afterNiggahita ? between.slice(0, 1) : between.slice(0, keepPair ? -2 : -1);
+        nextOnset = afterNiggahita ? between.slice(1) : between.slice(keepPair ? -2 : -1);
         if (between.length > 2) {
-          if (!(keepPair && routineMedialPair(values[0], values[1]))) {
+          if (!(afterNiggahita ? routineOnset(nextOnset) : keepPair && routineMedialPair(values[0], values[1]))) {
             add("COMPLEX_CLUSTER", "A cluster of three or more consonant graphemes is provisionally split; review the boundary.", "warning", between);
           }
         } else if (!routineMedialPair(between[0].value, between[1].value)) {
@@ -407,7 +450,7 @@ function freezeProfile(profile) {
 var PROFILES = Object.freeze({
   "vi-study": freezeProfile({
     id: "vi-study",
-    version: "0.2.0",
+    version: "0.3.0",
     label: "Vietnamese study aid",
     description: "Hybrid Vietnamese/Pāli spelling retaining ā, ī, ū; inspired by existing learner readings, with explicit corrections and loss reporting.",
     onsets: { ...commonOnsets },
@@ -428,7 +471,7 @@ var PROFILES = Object.freeze({
   }),
   "vi-chant": freezeProfile({
     id: "vi-chant",
-    version: "0.2.0",
+    version: "0.3.0",
     label: "Vietnamese chanting aid",
     description: "A consistent traditional-style approximation informed by Hộ Pháp and Vietnamese chanting examples; not a verbatim reproduction of one book.",
     onsets: { ...commonOnsets, gh: "gh", j: "ch", jh: "ch", dh: "th", "ḍh": "th", bh: "ph", y: "gi" },
@@ -488,7 +531,7 @@ function addAcute(vowel) {
 }
 
 // pali-vietnamese-pronunciation/src/index.js
-var ENGINE_VERSION = "0.2.0";
+var ENGINE_VERSION = "0.3.0";
 var FRONT_VOWELS = /* @__PURE__ */ new Set(["i", "ī", "e"]);
 var VELARS = /* @__PURE__ */ new Set(["k", "kh", "g", "gh"]);
 var PALATALS = /* @__PURE__ */ new Set(["c", "ch", "j", "jh"]);
@@ -628,6 +671,17 @@ function codaReading(grapheme, vowel, nextOnset, profile, options, issues, ruleI
     ruleIds.push("coda.y-offglide");
     return { text: ["i", "ī"].includes(vowel) ? "y" : "i", stop: false };
   }
+  if (p === "h" && nextOnset === "m") {
+    ruleIds.push("coda.hm-read-mh");
+    issues.push(makeIssue(
+      "HM_READ_AS_MH",
+      "Written hm is read mh, as in traditional recitation (brahma → bram-ha).",
+      "info",
+      grapheme,
+      { phoneme: p }
+    ));
+    return { text: "m", stop: false };
+  }
   if (p === "l" || p === "ḷ") {
     ruleIds.push(`coda.lateral-${profile.lateralCoda}`);
     issues.push(makeIssue(
@@ -653,7 +707,7 @@ function codaReading(grapheme, vowel, nextOnset, profile, options, issues, ruleI
   issues.push(makeIssue("UNMAPPED_CODA", "This coda has no pronunciation rule.", "error", grapheme));
   return { text: "", stop: false };
 }
-function renderSyllable(syllable, nextSyllable, profile, options) {
+function renderSyllable(syllable, nextSyllable, profile, options, previousSyllable) {
   const issues = [];
   const ruleIds = [];
   const vowel = syllable.vowelGrapheme.value;
@@ -661,6 +715,10 @@ function renderSyllable(syllable, nextSyllable, profile, options) {
   const onsetValues = syllable.onsetGraphemes.map((g) => g.value);
   const onsetParts = syllable.onsetGraphemes.map((g, index, all) => onsetReading(g, vowel, index === all.length - 1, profile, issues, ruleIds));
   const lastOnset = onsetValues.length - 1;
+  if (onsetValues.length === 1 && onsetValues[0] === "m" && previousSyllable?.codaGraphemes.at(-1)?.value === "h") {
+    onsetParts[0] = "h";
+    ruleIds.push("onset.hm-read-mh");
+  }
   let medial = "";
   if (options.labialV === "glide" && onsetValues[lastOnset] === "v" && GLIDE_MEDIAL[vowel]) {
     medial = GLIDE_MEDIAL[vowel];
@@ -775,7 +833,7 @@ function convertPaliToVietnamese(text, options = {}) {
     const after = normalizedPoints.slice(span.normalizedStart, span.normalizedEnd).join("");
     if (before === after) return [];
     const nfc = before.normalize("NFC");
-    const alias = /[ṁṀŋŊ]/u.test(nfc);
+    const alias = /[ṁṀŋŊâîûêôōȏēÂÎÛÊÔŌȎĒ]/u.test(nfc);
     return [{ ...span, before, after, kind: alias ? before === nfc ? "niggahita-alias" : "nfc-and-niggahita-alias" : "nfc" }];
   });
   const issues = [...analysis.issues];
@@ -827,7 +885,7 @@ function convertPaliToVietnamese(text, options = {}) {
       appendUnresolved(token);
       continue;
     }
-    const parts = token.syllables.map((syllable, i) => renderSyllable(syllable, token.syllables[i + 1], profile, config));
+    const parts = token.syllables.map((syllable, i) => renderSyllable(syllable, token.syllables[i + 1], profile, config, token.syllables[i - 1]));
     issues.push(...parts.flatMap((part) => part.issues));
     if (parts.some((part) => part.issues.some((item) => item.severity === "error"))) {
       appendUnresolved(token);

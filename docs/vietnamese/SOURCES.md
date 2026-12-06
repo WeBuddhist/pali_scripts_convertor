@@ -75,6 +75,13 @@ Seventeen of its twenty entries carry a separate Vietnamese pronunciation field.
 
 Hộ Pháp's appendix has a list of about a hundred conjuncts with a Vietnamese reading for each, which version 0.1.0 did not use. It is the basis for the 0.2.0 syllable division (`in-dri-giá`, `găn-tvoa`, `á-vha`), for `kv → qu` (`quắt-thô`), for coda `l → n` (`xan-lá`, `can-gia-ná`) and for coda `ñ → nh` (`panh-chá`, `panh-ha`). The Sangha appendix independently gives `anh nhá` for `añña` and `run há` for `-rūḷha`. Where the two disagree with each other or with themselves (for example `xăn-ghá` beside `xăng-khăng` for `saṅgha`), the package keeps its 0.1.0 choice.
 
+## S8 — the reading of `hm` in `brahma`
+
+* Pāli study list, "Pronunciation of H after a vowel, as in brahma": <https://wrdingham.co.uk/palistudy/msg/042/49.html>
+* Indology list, "Pronunciation of Brahma" (1997): <https://list.indology.info/pipermail/indology/1997-April/007925.html>
+
+Both threads report that `brahma` is traditionally recited as `bramha`, and the first lists Asokan spellings with `mh` (`bamhana`, `bramhaṇa`). From version 0.3.0 both profiles read written `hm` as `mh`. One contributor to the second thread argues that the `mh` reading is later than the spelling; the package follows current recitation practice and keeps `hm` in the source and alignment.
+
 ## Related software inspected
 
 These links explain why the implementation is a separate Vietnamese reading layer rather than a new name for an existing Indic-script target:

@@ -10,13 +10,13 @@
     "pronunciation",
     "chanting"
   ],
-  "homepage": "https://github.com/OpenPecha/pali_scripts_convertor#readme",
+  "homepage": "https://github.com/WeBuddhist/pali_scripts_convertor#readme",
   "bugs": {
-    "url": "https://github.com/OpenPecha/pali_scripts_convertor/issues"
+    "url": "https://github.com/WeBuddhist/pali_scripts_convertor/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OpenPecha/pali_scripts_convertor.git"
+    "url": "git+https://github.com/WeBuddhist/pali_scripts_convertor.git"
   },
   "license": "ISC",
   "author": "tenzin kunsang",

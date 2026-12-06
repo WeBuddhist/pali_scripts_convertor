@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "profileVersion": "0.2.0",
+  "profileVersion": "0.3.0",
   "provenance": "Hand-derived from the declared package profiles, independently of the renderer. These are specification checks, not copied third-party pronunciation records or expert-certified chant transcriptions. Source IDs refer to docs/SOURCES.md.",
   "defaults": {
     "syllableSeparator": "-",
@@ -411,6 +411,91 @@
         "vi-chant": "tắt-ma"
       },
       "reason": "s closing a syllable before m keeps the stop-like t cue.",
+      "basis": [
+        "S2"
+      ]
+    },
+    {
+      "id": "hm-read-as-mh",
+      "input": "brahma",
+      "expected": {
+        "vi-study": "bram-ha",
+        "vi-chant": "brăm-há"
+      },
+      "reason": "Written hm is read mh, as the living recitation traditions do; Vietnamese cannot end a syllable in h.",
+      "basis": [
+        "S8"
+      ]
+    },
+    {
+      "id": "hm-long-vowel",
+      "input": "brāhmaṇo",
+      "expected": {
+        "vi-study": "brām-ha-nô",
+        "vi-chant": "bram-há-nô"
+      },
+      "reason": "The same reading after a long vowel.",
+      "basis": [
+        "S8"
+      ]
+    },
+    {
+      "id": "spaced-elision",
+      "input": "n' atthi",
+      "expected": {
+        "vi-study": "nát-thi",
+        "vi-chant": "nắt-thí"
+      },
+      "reason": "Editions that put a space after the elision apostrophe are read the same way.",
+      "basis": [
+        "package elision policy"
+      ]
+    },
+    {
+      "id": "editorial-hyphen",
+      "input": "eva-m-esa",
+      "expected": {
+        "vi-study": "ê-va-mê-xa",
+        "vi-chant": "ê-vá-mê-xá"
+      },
+      "reason": "A hyphen between letters is editorial; the sandhi consonant joins the next syllable.",
+      "basis": [
+        "package elision policy"
+      ]
+    },
+    {
+      "id": "circumflex-sandhi-vowel",
+      "input": "nâdhigacchati",
+      "expected": {
+        "vi-study": "nā-đi-gát-cha-ti",
+        "vi-chant": "na-thí-gắt-chá-tí"
+      },
+      "reason": "A circumflex marks a contracted long vowel in older editions.",
+      "basis": [
+        "package alias policy"
+      ]
+    },
+    {
+      "id": "sandhi-final-palatal-nasal",
+      "input": "sārañ ca",
+      "expected": {
+        "vi-study": "xā-ran cha",
+        "vi-chant": "xa-ranh chá"
+      },
+      "reason": "A word-final ñ before c is ordinary sandhi spelling.",
+      "basis": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "v-before-y",
+      "input": "udayavyayaṃ",
+      "expected": {
+        "vi-study": "u-đa-ya-vya-yam",
+        "vi-chant": "ú-đá-giá-vgiá-giăng"
+      },
+      "reason": "v cannot close a Vietnamese syllable, so v+y begin the next one.",
       "basis": [
         "S2"
       ]
