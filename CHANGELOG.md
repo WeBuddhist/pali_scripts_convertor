@@ -2,6 +2,10 @@
 
 This branch carries the Dart/Flutter package (`pubspec.yaml`, `lib/`) next to the JavaScript package.
 
+## Dart 1.3.0
+
+- `Scripts.fr` and `Scripts.pt`: French and Portuguese pronunciation aids as lossy targets of `convertPali`. `convertPaliToPronunciation` is the language-neutral name of `convertPaliToVietnamese`; pass `profile: 'fr'` or `'pt'`. Engine 0.4.0.
+
 ## Dart 1.2.0
 
 - `Scripts.vi` (`vi`): Vietnamese pronunciation is now a target of `convertPali`, used like any script code. It is marked as lossy and one-way: `lossyScripts` and `isLossyScript()` are new, and using `Scripts.vi` as the source throws.
@@ -15,6 +19,10 @@ This branch carries the Dart/Flutter package (`pubspec.yaml`, `lib/`) next to th
 
 - Initial Dart package release with Flutter-compatible API.
 - Added `convertPali()` and `Scripts` constants matching the JS package behavior.
+
+## JavaScript 1.4.0
+
+- `SCRIPTS.FR` and `SCRIPTS.PT` as lossy targets; `convertPaliToPronunciation`; engine 0.4.0.
 
 ## JavaScript 1.3.0
 

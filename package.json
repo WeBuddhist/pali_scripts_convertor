@@ -1,14 +1,16 @@
 {
   "name": "pali_script_convertor",
-  "version": "1.3.0",
-  "description": "Convert Pali text between scripts, and into a Vietnamese pronunciation aid",
+  "version": "1.4.0",
+  "description": "Convert Pali text between scripts, and into Vietnamese, French and Portuguese pronunciation aids",
   "keywords": [
+    "chanting",
+    "french",
     "pali",
+    "portuguese",
+    "pronunciation",
     "script",
     "transliteration",
-    "vietnamese",
-    "pronunciation",
-    "chanting"
+    "vietnamese"
   ],
   "homepage": "https://github.com/WeBuddhist/pali_scripts_convertor#readme",
   "bugs": {

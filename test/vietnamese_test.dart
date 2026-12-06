@@ -56,7 +56,7 @@ void main() {
 
   test('Scripts.vi is a lossy, one-way target of convertPali', () {
     expect(Scripts.vi, 'vi');
-    expect(lossyScripts, <String>['vi']);
+    expect(lossyScripts, <String>['vi', 'fr', 'pt']);
     expect(isLossyScript(Scripts.vi), isTrue);
     expect(isLossyScript(Scripts.hi), isFalse);
     expect(convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.vi), 'Bút-thăng xá-rá-năng gắt-cha-mí');
@@ -68,6 +68,17 @@ void main() {
     expect(convertPali('', Scripts.vi), '');
     expect(() => convertPali('bút-thô', Scripts.ro, Scripts.vi), throwsA(isA<ArgumentError>()));
     expect(() => convertPali('buddho', Scripts.vi, 'xx'), throwsA(isA<ArgumentError>()));
+  });
+
+  test('French and Portuguese are lossy targets of convertPali', () {
+    expect(convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.fr), 'Boud-dʰang sa-ra-nang gat-tchʰâ-mi');
+    expect(convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.pt), 'Bud-dʰam sa-ra-nam gat-tchʰaa-mi');
+    expect(convertPali('बुद्धं सरणं गच्छामि', Scripts.fr, Scripts.hi), 'Boud-dʰang sa-ra-nang gat-tchʰâ-mi');
+    expect(convertPaliToPronunciation('Pañca sīlāni, ñāṇaṃ', profile: 'fr').phoneticText, 'Pan-tcha sî-lâ-ni, gnâ-nang');
+    expect(convertPaliToPronunciation('Pañca sīlāni, ñāṇaṃ', profile: 'pt').phoneticText, 'Pan-tcha sii-laa-ni, nhaa-nam');
+    expect(convertPaliToPronunciation('vandāmi', profile: 'fr', labialV: 'glide').phoneticText, 'wan-dâ-mi');
+    expect(() => convertPali('buddho', Scripts.ro, Scripts.fr), throwsA(isA<ArgumentError>()));
+    expect(pronunciationProfiles.keys.toList(), <String>['vi-study', 'vi-chant', 'fr', 'pt']);
   });
 
   test('matches the JavaScript engine on every golden case', () {

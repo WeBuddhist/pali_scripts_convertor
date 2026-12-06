@@ -445,7 +445,7 @@ function freezeProfile(profile) {
   Object.freeze(profile.legend);
   return Object.freeze(profile);
 }
-var PROFILES = Object.freeze({
+var PROFILES_MUTABLE = {
   "vi-study": freezeProfile({
     id: "vi-study",
     version: "0.3.0",
@@ -488,6 +488,82 @@ var PROFILES = Object.freeze({
       "Vietnamese accent marks are reading cues, not a prescription for chant melody."
     ]
   })
+};
+var latinOnsets = {
+  k: "k",
+  kh: "kʰ",
+  g: "g",
+  gh: "gʰ",
+  "ṅ": "ng",
+  c: "tch",
+  ch: "tchʰ",
+  j: "dj",
+  jh: "djʰ",
+  "ñ": "gn",
+  "ṭ": "t",
+  "ṭh": "tʰ",
+  "ḍ": "d",
+  "ḍh": "dʰ",
+  "ṇ": "n",
+  t: "t",
+  th: "tʰ",
+  d: "d",
+  dh: "dʰ",
+  n: "n",
+  p: "p",
+  ph: "pʰ",
+  b: "b",
+  bh: "bʰ",
+  m: "m",
+  y: "y",
+  r: "r",
+  l: "l",
+  v: "v",
+  s: "s",
+  h: "h",
+  "ḷ": "l"
+};
+Object.assign(PROFILES_MUTABLE, {
+  fr: freezeProfile({
+    id: "fr",
+    version: "0.4.0",
+    label: "French pronunciation aid",
+    family: "latin",
+    description: "A French respelling following the pronunciation notes of French-language chanting books: u → ou, e → é, c → tch, j → dj, ñ → gn, final ṃ → ng.",
+    onsets: { ...latinOnsets },
+    vowels: { a: "a", "ā": "â", i: "i", "ī": "î", u: "ou", "ū": "oû", e: "é", o: "ô" },
+    niggahita: "ng",
+    hardGBeforeFrontVowel: "gu",
+    yCodaAfterA: "ï",
+    yCoda: "y",
+    legend: [
+      "â, î, oû are long: hold them about twice as long as a, i, ou.",
+      "ʰ marks an aspirated consonant: a clear breath after it. pʰ is never f, tʰ is never the English th, tchʰ is tch with a breath.",
+      "h is always sounded. Double consonants are held: bud-dʰa, not bu-dʰa.",
+      "tch as in tchèque, dj as in djinn, gn as in mignon. Final ng as in the word langue.",
+      "Read each syllable as written; do not turn in, an, on into French nasal vowels."
+    ]
+  }),
+  pt: freezeProfile({
+    id: "pt",
+    version: "0.4.0",
+    label: "Portuguese pronunciation aid",
+    family: "latin",
+    description: "A Portuguese respelling following Portuguese-language pronunciation notes: c → tch, j → dj, ñ → nh, long vowels doubled, ê and ô kept closed.",
+    onsets: { ...latinOnsets, "ñ": "nh" },
+    vowels: { a: "a", "ā": "aa", i: "i", "ī": "ii", u: "u", "ū": "uu", e: "ê", o: "ô" },
+    niggahita: "m",
+    hardGBeforeFrontVowel: "gu",
+    yCodaAfterA: "i",
+    yCoda: "i",
+    legend: [
+      "aa, ii, uu are long: hold them about twice as long as a, i, u.",
+      "ʰ marks an aspirated consonant: a clear breath after it. pʰ is never f, tchʰ is tch with a breath.",
+      "h is always sounded, like a light breath. Double consonants are held: bud-dʰa, with no vowel added between them.",
+      "tch as in tchau, dj as in Djalma, nh as in senha. ê and ô stay closed, also at the end of a word; no vowel is reduced or dropped.",
+      "For Brazilian readers: keep t and d hard before i (ti, di, never tchi, dji), say r as in caro even at the start of a word, and l as l at the end of a syllable."
+    ]
+  })
 });
 var PALI_FEATURES = Object.freeze(Object.fromEntries([
   ["k", "velar", "stop", false, false],
@@ -527,9 +603,10 @@ var PALI_FEATURES = Object.freeze(Object.fromEntries([
 function addAcute(vowel) {
   return (vowel.normalize("NFD") + "́").normalize("NFC");
 }
+var PROFILES = Object.freeze(PROFILES_MUTABLE);
 
 // vietnamese/src/index.js
-var ENGINE_VERSION = "0.3.0";
+var ENGINE_VERSION = "0.4.0";
 var FRONT_VOWELS = /* @__PURE__ */ new Set(["i", "ī", "e"]);
 var VELARS = /* @__PURE__ */ new Set(["k", "kh", "g", "gh"]);
 var PALATALS = /* @__PURE__ */ new Set(["c", "ch", "j", "jh"]);
@@ -705,7 +782,104 @@ function codaReading(grapheme, vowel, nextOnset, profile, options, issues, ruleI
   issues.push(makeIssue("UNMAPPED_CODA", "This coda has no pronunciation rule.", "error", grapheme));
   return { text: "", stop: false };
 }
+var LATIN_STOP_CODAS = Object.freeze({
+  k: "k",
+  kh: "k",
+  g: "g",
+  gh: "g",
+  c: "t",
+  ch: "t",
+  j: "d",
+  jh: "d",
+  "ṭ": "t",
+  "ṭh": "t",
+  "ḍ": "d",
+  "ḍh": "d",
+  t: "t",
+  th: "t",
+  d: "d",
+  dh: "d",
+  p: "p",
+  ph: "p",
+  b: "b",
+  bh: "b"
+});
+function renderLatinSyllable(syllable, nextSyllable, profile, options, previousSyllable) {
+  const issues = [];
+  const ruleIds = [`latin.${profile.id}`];
+  const vowel = syllable.vowelGrapheme.value;
+  const nextOnset = nextSyllable?.onsetGraphemes[0]?.value;
+  const onsetParts = syllable.onsetGraphemes.map((g, index, all) => {
+    const p = g.value;
+    if (PALI_FEATURES[p]?.place === "retroflex") {
+      issues.push(makeIssue(
+        "RETROFLEX_APPROXIMATION",
+        "The reading aid uses the plain consonant; curl the tongue back for the retroflex sound.",
+        "info",
+        g,
+        { phoneme: p }
+      ));
+    }
+    if (p === "v" && options.labialV === "glide") return "w";
+    if (p === "g" && index === all.length - 1 && FRONT_VOWELS.has(vowel)) return profile.hardGBeforeFrontVowel;
+    return profile.onsets[p];
+  });
+  if (onsetParts.length === 1 && syllable.onsetGraphemes[0].value === "m" && previousSyllable?.codaGraphemes.at(-1)?.value === "h") onsetParts[0] = "h";
+  let nucleus = profile.vowels[vowel];
+  const coda = syllable.codaGraphemes.map((g) => {
+    const p = g.value;
+    if (p === "ṃ") {
+      const fallback = options.niggahita === "profile" ? profile.niggahita : options.niggahita;
+      if (!options.assimilateNiggahita || !nextOnset) return fallback;
+      if (LABIALS.has(nextOnset) || nextOnset === "m") return "m";
+      if (VELARS.has(nextOnset) || PALATALS.has(nextOnset) || DENTALS_RETROFLEXES.has(nextOnset) || ["ṅ", "ñ", "n", "ṇ"].includes(nextOnset)) return "n";
+      return fallback;
+    }
+    if (LATIN_STOP_CODAS[p]) return LATIN_STOP_CODAS[p];
+    if (p === "m") return "m";
+    if (NASALS.has(p)) return "n";
+    if (p === "y") return ["i", "ī"].includes(vowel) ? "y" : ["a", "ā"].includes(vowel) ? profile.yCodaAfterA : profile.yCoda;
+    if (p === "h" && nextOnset === "m") {
+      issues.push(makeIssue(
+        "HM_READ_AS_MH",
+        "Written hm is read mh, as in traditional recitation (brahma → bram-ha).",
+        "info",
+        g,
+        { phoneme: p }
+      ));
+      return "m";
+    }
+    if (p === "l" || p === "ḷ") return "l";
+    if (p === "s" || p === "r") return p;
+    if (p === "h" || p === "v") {
+      issues.push(makeIssue(
+        "UNUSUAL_CODA",
+        "This consonant closes a syllable, which is unusual in Pāli; it is kept as written.",
+        "warning",
+        g,
+        { phoneme: p }
+      ));
+      return p;
+    }
+    issues.push(makeIssue("UNMAPPED_CODA", "This coda has no pronunciation rule.", "error", g));
+    return "";
+  });
+  const text = (onsetParts.join("") + nucleus + coda.join("")).normalize("NFC");
+  return { text, issues, ruleIds, features: {
+    orthographicVowel: vowel,
+    vowelLength: syllable.vowelLength,
+    resolvedVowelLength: syllable.resolvedVowelLength,
+    vowelLengthBasis: syllable.vowelLengthBasis,
+    stopClosed: syllable.codaGraphemes.some((g) => Boolean(LATIN_STOP_CODAS[g.value])),
+    phonemes: [
+      ...syllable.onsetGraphemes.map((g) => featuresFor(g, "onset")),
+      featuresFor(syllable.vowelGrapheme, "vowel"),
+      ...syllable.codaGraphemes.map((g) => featuresFor(g, "coda"))
+    ]
+  } };
+}
 function renderSyllable(syllable, nextSyllable, profile, options, previousSyllable) {
+  if (profile.family === "latin") return renderLatinSyllable(syllable, nextSyllable, profile, options, previousSyllable);
   const issues = [];
   const ruleIds = [];
   const vowel = syllable.vowelGrapheme.value;

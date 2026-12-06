@@ -1,6 +1,6 @@
 # Pāli → Vietnamese pronunciation engine
 
-**Engine 0.3.0 — two documented reading profiles.** This folder is the source of the Vietnamese pronunciation feature of [`pali_script_convertor`](../README.md). Most users only need `convertPaliToVietnamese` from the package; this page documents the engine itself, its command-line tool and its demo.
+**Engine 0.4.0 — four documented reading profiles: Vietnamese study and chant, French and Portuguese.** The folder is still called `vietnamese/` because that is where the engine started. This folder is the source of the Vietnamese pronunciation feature of [`pali_script_convertor`](../README.md). Most users only need `convertPaliToVietnamese` from the package; this page documents the engine itself, its command-line tool and its demo.
 
 Input is Unicode Roman Pāli. Output is a Vietnamese pronunciation aid, with the original text, syllable alignment, phoneme features, rule identifiers and review issues retained. This package does not translate meaning. It works on the actual input words, including their endings; it does not replace them with dictionary lemmas.
 

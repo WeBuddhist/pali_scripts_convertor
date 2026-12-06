@@ -1,4 +1,4 @@
-export type ProfileId = 'vi-study' | 'vi-chant';
+export type ProfileId = 'vi-study' | 'vi-chant' | 'fr' | 'pt';
 export type Severity = 'info' | 'warning' | 'error';
 export interface ConvertOptions {
   profile?: ProfileId;
