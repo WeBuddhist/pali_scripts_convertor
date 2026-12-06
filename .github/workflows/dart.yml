@@ -1,0 +1,17 @@
+name: dart
+on:
+  push:
+    branches: [flutter-lib]
+  pull_request:
+    branches: [flutter-lib]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart analyze --fatal-warnings lib test
+      - run: dart test

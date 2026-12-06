@@ -1,27 +1,44 @@
 {
   "name": "pali_script_convertor",
-  "version": "1.0.3",
-  "description": "this script convert pali to selected langauge",
+  "version": "1.2.0",
+  "description": "Convert Pali text between scripts, and into a Vietnamese pronunciation aid",
   "keywords": [
     "pali",
-    "script"
+    "script",
+    "transliteration",
+    "vietnamese",
+    "pronunciation",
+    "chanting"
   ],
-  "homepage": "https://github.com/OpenPecha/pali_scripts_convertor#readme",
+  "homepage": "https://github.com/WeBuddhist/pali_scripts_convertor#readme",
   "bugs": {
-    "url": "https://github.com/OpenPecha/pali_scripts_convertor/issues"
+    "url": "https://github.com/WeBuddhist/pali_scripts_convertor/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OpenPecha/pali_scripts_convertor.git"
+    "url": "git+https://github.com/WeBuddhist/pali_scripts_convertor.git"
   },
   "license": "ISC",
   "author": "tenzin kunsang",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "npm run test"
+    "test": "node test.js && node --test test/vietnamese.test.js && cd vietnamese && node --test tests/cli.test.js tests/converter.test.js tests/demo.test.js tests/invariants.test.js tests/pali.test.js",
+    "build:vietnamese": "esbuild vietnamese/src/index.js --bundle --format=cjs --platform=neutral --charset=utf8 --banner:js=\"// Generated from vietnamese/src with npm run build:vietnamese. Do not edit by hand.\" --outfile=vietnamese/dist/engine.cjs && node vietnamese/scripts/build-demo.mjs"
   },
-  "dependencies": {
-    "pali_script_convertor": "^1.0.3"
+  "files": [
+    "index.js",
+    "vietnamese/",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "bin": {
+    "pali-vi": "vietnamese/bin/pali-vi.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

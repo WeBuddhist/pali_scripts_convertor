@@ -1,8 +1,8 @@
 name: pali_script_convertor
-description: Convert Pali text between multiple scripts.
-version: 1.0.1
-repository: https://github.com/OpenPecha/pali_scripts_convertor
-homepage: https://github.com/OpenPecha/pali_scripts_convertor
+description: Convert Pali text between scripts, and into a Vietnamese pronunciation aid for chanting and study.
+version: 1.1.0
+repository: https://github.com/WeBuddhist/pali_scripts_convertor
+homepage: https://github.com/WeBuddhist/pali_scripts_convertor
 
 environment:
   sdk: ">=3.0.0 <4.0.0"

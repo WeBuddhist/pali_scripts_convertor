@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Source of the Pali to Vietnamese pronunciation engine. Built into dist/engine.cjs for the parent package."
+}

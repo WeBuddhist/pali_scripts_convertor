@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.3.0",
+  "profile": "vi-study",
+  "profileVersion": "0.3.0",
+  "configuration": {
+    "profile": "vi-study",
+    "mode": "strict",
+    "syllableSeparator": "-",
+    "niggahita": "profile",
+    "assimilateNiggahita": true
+  },
+  "scope": {
+    "dictionary": "Agreement with a selected learner-reading convention and its syllable boundaries; not pronunciation accuracy or independent expert certification",
+    "corpora": "Processing coverage and emitted issues on selected excerpts; not whole-canon coverage, language detection, or pronunciation accuracy",
+    "chants": "Only entries with a separate pronunciation field are included; this report does not compare their differing traditional spellings",
+    "warningCounts": "Counts of emitted issues, not unique linguistic mistakes; informational approximation notices are reported separately"
+  },
+  "inputFiles": [
+    {
+      "name": "dictionary_comparison_input.json",
+      "sha256": "dbf08b4d5ec11bcc8de46637e9b1bf53b89834b7c8dd9fa84ad52df825328d54",
+      "sizeBytes": 413690
+    },
+    {
+      "name": "corpus_comparison_input.json",
+      "sha256": "89046a66eec2c1e8dad14f0245708aebfabd5fcc660a0abab8355bb7f3a86d4a",
+      "sizeBytes": 249688
+    }
+  ],
+  "sourceSnapshots": [
+    {
+      "filename": "palidict_lite.db",
+      "url": "https://raw.githubusercontent.com/babyskill/palidict/main/data/lite_final.db",
+      "sha256": "c5cf41b96ffb9f89c6163a29d604032775c4e4a5fbf301b8dfb56ec21207d31c",
+      "sizeBytes": 14966784
+    },
+    {
+      "filename": "dn1_root-pli-ms.json",
+      "url": "https://raw.githubusercontent.com/suttacentral/bilara-data/published/root/pli/ms/sutta/dn/dn1_root-pli-ms.json",
+      "sha256": "16b1b1c26b9c3bee3845edd384136dfcc8d43abe80c2a75af5a7c7c64487e916",
+      "sizeBytes": 97073
+    },
+    {
+      "filename": "pli-tv-bu-pm_root-pli-ms.json",
+      "url": "https://raw.githubusercontent.com/suttacentral/bilara-data/published/root/pli/ms/vinaya/pli-tv-bu-pm_root-pli-ms.json",
+      "sha256": "3e3a034ae8de6fa6dcab6537abb5e5c4c9e0ecaefa411c38359aa289f73ed799",
+      "sizeBytes": 75169
+    },
+    {
+      "filename": "ds1.1_root-pli-ms.json",
+      "url": "https://raw.githubusercontent.com/suttacentral/bilara-data/published/root/pli/ms/abhidhamma/ds/ds1/ds1.1_root-pli-ms.json",
+      "sha256": "02ac9cf97a775fe528332da806954af42d64754cea0d7cf1a6fe257a8035eb0a",
+      "sizeBytes": 5568
+    },
+    {
+      "filename": "chant_reference.json",
+      "url": "https://raw.githubusercontent.com/kinh-pali/kinh-pali.github.io/main/content-1.json",
+      "sha256": "a00acf54c12f755ce54f1e0a86d6454aee20b553b5a18227428f2499af4d6a7b",
+      "sizeBytes": 29712
+    }
+  ],
+  "dictionary": {
+    "rows": 3388,
+    "uniqueSourceForms": 1988,
+    "processed": 3388,
+    "exactDisplayMatches": 3292,
+    "withWarnings": 32,
+    "withErrors": 0,
+    "syllableBoundaryMatches": 3377,
+    "issueCounts": {
+      "COMPLEX_FINAL_CLUSTER": 24,
+      "FINAL_CONSONANT": 7,
+      "NON_VIETNAMESE_CODA": 1
+    },
+    "warningCounts": {
+      "COMPLEX_FINAL_CLUSTER": 24,
+      "FINAL_CONSONANT": 7,
+      "NON_VIETNAMESE_CODA": 1
+    },
+    "errorCounts": {},
+    "infoCounts": {
+      "ASPIRATION_APPROXIMATION": 1014,
+      "FINAL_CONSONANT": 4,
+      "HM_READ_AS_MH": 17,
+      "LATERAL_CODA_APPROXIMATION": 23,
+      "NASAL_PLACE_APPROXIMATION": 236,
+      "REGIONAL_READING_CUE": 1307,
+      "RETROFLEX_APPROXIMATION": 306,
+      "S_CODA_APPROXIMATION": 200
+    }
+  },
+  "corpora": [
+    {
+      "name": "dn1_root-pli-ms.json",
+      "basket": "Sutta",
+      "sha256": "16b1b1c26b9c3bee3845edd384136dfcc8d43abe80c2a75af5a7c7c64487e916",
+      "segments": 662,
+      "processedSegments": 662,
+      "words": 7799,
+      "processedWords": 7799,
+      "syllables": 26143,
+      "segmentsWithWarnings": 5,
+      "segmentsWithErrors": 0,
+      "issueCounts": {
+        "NIGGAHITA_BEFORE_VOWEL": 5
+      },
+      "warningCounts": {
+        "NIGGAHITA_BEFORE_VOWEL": 5
+      },
+      "errorCounts": {},
+      "infoCounts": {
+        "ASPIRATION_APPROXIMATION": 2740,
+        "FINAL_CONSONANT": 24,
+        "HM_READ_AS_MH": 212,
+        "LATERAL_CODA_APPROXIMATION": 3,
+        "NASAL_PLACE_APPROXIMATION": 693,
+        "REGIONAL_READING_CUE": 3651,
+        "RETROFLEX_APPROXIMATION": 1134,
+        "S_CODA_APPROXIMATION": 562
+      }
+    },
+    {
+      "name": "pli-tv-bu-pm_root-pli-ms.json",
+      "basket": "Vinaya",
+      "sha256": "3e3a034ae8de6fa6dcab6537abb5e5c4c9e0ecaefa411c38359aa289f73ed799",
+      "segments": 754,
+      "processedSegments": 754,
+      "words": 5001,
+      "processedWords": 5001,
+      "syllables": 16926,
+      "segmentsWithWarnings": 21,
+      "segmentsWithErrors": 0,
+      "issueCounts": {
+        "CLUSTER_REVIEW": 19,
+        "COMPLEX_ONSET": 1,
+        "NIGGAHITA_BEFORE_VOWEL": 1,
+        "NON_VIETNAMESE_CODA": 19
+      },
+      "warningCounts": {
+        "CLUSTER_REVIEW": 19,
+        "COMPLEX_ONSET": 1,
+        "NIGGAHITA_BEFORE_VOWEL": 1,
+        "NON_VIETNAMESE_CODA": 19
+      },
+      "errorCounts": {},
+      "infoCounts": {
+        "ASPIRATION_APPROXIMATION": 2076,
+        "FINAL_CONSONANT": 19,
+        "HM_READ_AS_MH": 4,
+        "LATERAL_CODA_APPROXIMATION": 35,
+        "NASAL_PLACE_APPROXIMATION": 292,
+        "REGIONAL_READING_CUE": 2666,
+        "RETROFLEX_APPROXIMATION": 527,
+        "S_CODA_APPROXIMATION": 449
+      }
+    },
+    {
+      "name": "ds1.1_root-pli-ms.json",
+      "basket": "Abhidhamma",
+      "sha256": "02ac9cf97a775fe528332da806954af42d64754cea0d7cf1a6fe257a8035eb0a",
+      "segments": 92,
+      "processedSegments": 92,
+      "words": 178,
+      "processedWords": 178,
+      "syllables": 756,
+      "segmentsWithWarnings": 0,
+      "segmentsWithErrors": 0,
+      "issueCounts": {},
+      "warningCounts": {},
+      "errorCounts": {},
+      "infoCounts": {
+        "ASPIRATION_APPROXIMATION": 107,
+        "REGIONAL_READING_CUE": 59,
+        "RETROFLEX_APPROXIMATION": 25,
+        "S_CODA_APPROXIMATION": 12
+      }
+    },
+    {
+      "name": "chant_reference.json",
+      "kind": "Vietnamese-chant-reference",
+      "sha256": "a00acf54c12f755ce54f1e0a86d6454aee20b553b5a18227428f2499af4d6a7b",
+      "segments": 17,
+      "processedSegments": 17,
+      "words": 475,
+      "processedWords": 475,
+      "syllables": 1338,
+      "segmentsWithWarnings": 0,
+      "segmentsWithErrors": 0,
+      "issueCounts": {},
+      "warningCounts": {},
+      "errorCounts": {},
+      "infoCounts": {
+        "ASPIRATION_APPROXIMATION": 130,
+        "FINAL_CONSONANT": 24,
+        "N_BEFORE_VELAR": 3,
+        "NASAL_PLACE_APPROXIMATION": 24,
+        "REGIONAL_READING_CUE": 152,
+        "RETROFLEX_APPROXIMATION": 24,
+        "S_CODA_APPROXIMATION": 16
+      }
+    }
+  ]
+}
