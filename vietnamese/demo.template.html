@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local Pāli to Vietnamese reading aid. Keep the original Pāli beside a transparent, unreviewed pronunciation approximation.">
+  <title>Pāli → Vietnamese reading aid</title>
+  <style>
+    :root { color-scheme: light; --paper:#f7f5ef; --card:#fffefa; --ink:#173b32; --muted:#576a62; --line:#d7ddd3; --accent:#235947; --soft:#e9f0e6; --warn:#8b4c15; --warn-bg:#fff4e6; --error:#963b32; --radius:20px; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,textarea,select,input { font:inherit; }
+    button,select { cursor:pointer; }
+    button { border:1px solid var(--line); border-radius:11px; padding:10px 15px; color:var(--ink); background:var(--card); font-weight:600; }
+    button:hover { background:var(--soft); border-color:#a6b9a9; }
+    button:disabled { opacity:.5; cursor:default; }
+    :focus-visible { outline:3px solid #b78135; outline-offset:3px; }
+    .primary { background:var(--accent); color:white; border-color:var(--accent); }
+    .primary:hover { background:#174a38; color:white; }
+    .shell { width:min(1180px,calc(100% - 48px)); margin:0 auto; }
+    header { padding:48px 0 28px; }
+    .eyebrow { font-size:.75rem; text-transform:uppercase; letter-spacing:.16em; color:var(--muted); font-weight:700; margin:0 0 14px; }
+    h1 { font:400 clamp(2rem,4.8vw,3.6rem)/1.12 Georgia,"Times New Roman",serif; letter-spacing:-.035em; margin:0; max-width:850px; }
+    .intro { max-width:750px; margin:20px 0 0; color:var(--muted); font-size:1.05rem; }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:22px; }
+    .local { border:1px solid var(--line); border-radius:999px; padding:6px 12px; white-space:nowrap; font-size:.8rem; color:var(--muted); }
+    main { padding-bottom:48px; }
+    .controls { display:grid; grid-template-columns:minmax(230px,1fr) auto auto; gap:18px; align-items:end; padding:22px; background:var(--soft); border:1px solid var(--line); border-radius:var(--radius); }
+    label { display:block; font-size:.85rem; font-weight:650; margin-bottom:7px; }
+    select { display:block; width:100%; min-height:45px; padding:9px 36px 9px 12px; background:var(--card); border:1px solid #b9c7b9; border-radius:10px; color:var(--ink); }
+    .check { display:flex; align-items:center; gap:9px; min-height:45px; margin:0; font-weight:500; }
+    input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
+    .profile-note { grid-column:1/-1; margin:-5px 0 0; color:var(--muted); font-size:.88rem; }
+    .advanced-settings { grid-column:1/-1; margin-top:0; }
+    .advanced-fields { display:grid; grid-template-columns:minmax(180px,1fr) 2fr; gap:18px; align-items:end; padding-top:13px; }
+    .workspace { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:22px; }
+    .panel { min-width:0; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); overflow:hidden; }
+    .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:20px 22px 15px; }
+    h2 { margin:0; font-size:1.03rem; font-weight:650; }
+    .tag { color:var(--muted); font-size:.75rem; border:1px solid var(--line); border-radius:999px; padding:3px 9px; white-space:nowrap; }
+    .tag.warning { color:var(--warn); background:var(--warn-bg); border-color:#e8cdad; }
+    .tag.error { color:var(--error); background:#fff0ed; border-color:#e8c1bb; }
+    textarea { display:block; border:0; background:transparent; resize:vertical; width:100%; min-height:300px; padding:6px 22px 22px; color:var(--ink); font:1.09rem/1.85 ui-monospace,"SFMono-Regular",Consolas,monospace; }
+    textarea:focus-visible { outline-offset:-4px; }
+    .output { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; min-height:300px; padding:6px 22px 22px; font:1.2rem/1.85 ui-monospace,"SFMono-Regular",Consolas,monospace; }
+    .output.empty { color:var(--muted); font:1rem/1.8 system-ui,sans-serif; }
+    .panel-footer { min-height:59px; display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:12px 22px; border-top:1px solid var(--line); background:#fbfaf5; }
+    .small-button { font-size:.8rem; font-weight:550; padding:5px 10px; }
+    .helper { color:var(--muted); font-size:.8rem; }
+    .review { margin-top:22px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); padding:20px 22px; }
+    .review-title { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    #review-summary { color:var(--muted); margin:8px 0 0; font-size:.9rem; }
+    #issue-list { margin:14px 0 0; padding-left:21px; }
+    #issue-list:empty { display:none; }
+    #issue-list li { padding:5px 0; font-size:.9rem; overflow-wrap:anywhere; }
+    #issue-list strong { font-weight:650; }
+    .issue-count { color:var(--muted); font-size:.8rem; white-space:nowrap; }
+    .legend { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin:26px 0 0; padding:0 3px; color:var(--muted); font-size:.88rem; }
+    .legend h3 { color:var(--ink); font-size:.9rem; margin:0 0 6px; }
+    .legend p { margin:0; }
+    details { margin-top:20px; border-top:1px solid var(--line); padding-top:14px; }
+    summary { cursor:pointer; font-size:.85rem; color:var(--muted); }
+    .details-label { display:block; margin:14px 0 5px; font-weight:600; font-size:.8rem; }
+    .detail-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; font:.83rem/1.7 ui-monospace,"SFMono-Regular",Consolas,monospace; max-height:220px; overflow:auto; }
+    footer { border-top:1px solid var(--line); color:var(--muted); padding:17px 0 25px; font-size:.78rem; }
+    [hidden] { display:none !important; }
+    @media(max-width:760px) { .shell{width:calc(100% - 28px)} header{padding-top:28px} .topline{align-items:flex-start} .local{font-size:.68rem} .controls{grid-template-columns:1fr 1fr;padding:17px;gap:12px} .profile-control{grid-column:1/-1} .workspace{grid-template-columns:1fr;gap:16px;margin-top:16px} .legend,.advanced-fields{grid-template-columns:1fr;gap:17px} .profile-note{margin-top:0} .panel-heading{padding:18px 17px 12px} textarea,.output{min-height:230px;padding-left:17px;padding-right:17px} .panel-footer{padding-left:17px;padding-right:17px} .review{padding:17px} .tag{font-size:.68rem} }
+    @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="topline"><p class="eyebrow">Pāli / Tiếng Việt</p><span class="local">Works locally · no uploads</span></div>
+      <h1>Keep the Pāli.<br>Find a Vietnamese reading cue.</h1>
+      <p class="intro">Turn Roman Pāli into a consistent pronunciation aid. Compare it with the original, choose a reading style, and keep the review notes with your text.</p>
+    </header>
+    <main>
+      <section class="controls" aria-label="Reading settings">
+        <div class="profile-control"><label for="profile">Reading profile</label><select id="profile"></select></div>
+        <div><label for="separator">Syllable spacing</label><select id="separator"><option value="-">Hyphens</option><option value=" ">Spaces</option></select></div>
+        <label class="check" for="preview"><input type="checkbox" id="preview"> Allow a marked preview</label>
+        <p class="profile-note" id="profile-note"></p>
+        <details class="advanced-settings"><summary>Pronunciation options</summary><div class="advanced-fields"><div><label for="niggahita">Final ṃ reading</label><select id="niggahita"><option value="profile">Profile default</option><option value="m">m</option><option value="ng">ng</option></select></div><label class="check" for="assimilation"><input type="checkbox" id="assimilation" checked>Adapt ṃ before a consonant within a word</label><div><label for="labial-v">Reading of v</label><select id="labial-v"><option value="v">v</option><option value="glide">Traditional glide (voa, toa)</option></select></div></div></details>
+      </section>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="source-title">
+          <div class="panel-heading"><h2 id="source-title">Original Pāli</h2><span class="tag">Roman script</span></div>
+          <label for="source" hidden>Pāli source text</label>
+          <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="source-title" aria-describedby="source-help">Namo tassa bhagavato arahato sammāsambuddhassa.</textarea>
+          <div class="panel-footer"><span class="helper" id="source-help">Try:</span><button class="small-button" type="button" id="homage-example">Homage</button><button class="small-button" type="button" id="refuge-example">Three refuges</button><span class="helper">Your original stays intact.</span></div>
+        </section>
+        <section class="panel" aria-labelledby="output-title">
+          <div class="panel-heading"><h2 id="output-title">Vietnamese reading aid</h2><span class="tag" id="status">Unreviewed</span></div>
+          <pre class="output" id="output" lang="vi" aria-live="polite"></pre>
+          <div class="panel-footer"><button class="primary small-button" type="button" id="convert">Convert</button><button class="small-button" type="button" id="download" disabled>Export JSON</button><span class="helper" id="output-help">Automatic output · review before use</span></div>
+        </section>
+      </div>
+      <section class="review" aria-labelledby="review-title">
+        <div class="review-title"><h2 id="review-title">Review notes</h2><span class="tag">Not teacher-reviewed</span></div>
+        <p id="review-summary">Choose a profile and convert the text to see its review notes.</p>
+        <ul id="issue-list"></ul>
+        <details><summary>Source and conversion details</summary><span class="details-label">Normalized Pāli</span><pre class="detail-text" id="normalized"></pre><span class="details-label">Record details</span><pre class="detail-text" id="record-details"></pre></details>
+      </section>
+      <section class="legend" aria-label="Reading guide">
+        <div><h3>A cue for pronunciation</h3><p>This is a Vietnamese spelling aid for Pāli sounds. It does not translate the meaning. Keep long vowels <b>ā ī ū</b> distinct from <b>a i u</b>, and learn the aspirated consonants with a teacher.</p></div>
+        <div><h3>Choose a tradition, keep the distinctions</h3><p>Vietnamese spelling can merge sounds that Pāli keeps separate. Profiles make their approximation explicit. They do not choose a chant melody, and automatic conversion does not make a passage teacher-approved.</p></div>
+      </section>
+    </main>
+    <footer id="version">Local Pāli reading aid · generated output remains unreviewed.</footer>
+  </div>
+  <noscript>This local reading aid needs JavaScript enabled. No internet connection is required.</noscript>
+  <script>
+/*__PALI_CONVERTER_BUNDLE__*/
+
+(() => {
+  'use strict';
+  const byId = (id) => document.getElementById(id);
+  const source = byId('source');
+  const profile = byId('profile');
+  const separator = byId('separator');
+  const preview = byId('preview');
+  const niggahita = byId('niggahita');
+  const assimilation = byId('assimilation');
+  const labialV = byId('labial-v');
+  const output = byId('output');
+  const status = byId('status');
+  const download = byId('download');
+  const availableProfiles = Object.values(PaliVietnamese.PROFILES);
+  let lastResult = null;
+  let scheduled = null;
+
+  for (const item of availableProfiles) {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.label;
+    profile.append(option);
+  }
+  if (availableProfiles.some((item) => item.id === 'vi-study')) profile.value = 'vi-study';
+
+  function render() {
+    clearTimeout(scheduled);
+    const selected = availableProfiles.find((item) => item.id === profile.value);
+    byId('profile-note').textContent = selected ? selected.description : '';
+    try {
+      lastResult = PaliVietnamese.convertPaliToVietnamese(source.value, {
+        profile: profile.value,
+        mode: preview.checked ? 'preview' : 'strict',
+        syllableSeparator: separator.value,
+        niggahita: niggahita.value,
+        assimilateNiggahita: assimilation.checked,
+        labialV: labialV.value,
+      });
+      const rejected = lastResult.conversionStatus === 'rejected';
+      const partial = lastResult.conversionStatus === 'partial';
+      output.classList.toggle('empty', rejected || !source.value);
+      output.textContent = rejected
+        ? 'Some input needs correction. Review the notes below, or enable a marked preview to inspect the supported parts.'
+        : (lastResult.phoneticText ?? lastResult.previewText) || 'Your reading aid will appear here.';
+      status.textContent = rejected ? 'Source needs review' : partial ? 'Marked preview' : 'Converted · unreviewed';
+      status.className = `tag${rejected ? ' error' : partial ? ' warning' : ''}`;
+      byId('output-help').textContent = partial ? 'Preview includes unresolved input.' : 'Automatic output · review before use';
+      byId('review-summary').textContent = rejected
+        ? 'No complete reading was issued. The exported record keeps the source, issues and a reviewable preview.'
+        : partial
+          ? 'This is a partial preview. Resolve the notes before using it as a complete reading.'
+          : 'Conversion completed. The reading is still unreviewed; a teacher should check pronunciation and chanting style.';
+      const list = byId('issue-list');
+      list.replaceChildren();
+      const groupedIssues = new Map();
+      for (const issue of lastResult.issues) {
+        const key = JSON.stringify([issue.code, issue.severity, issue.message]);
+        const group = groupedIssues.get(key);
+        if (group) group.count += 1;
+        else groupedIssues.set(key, { issue, count: 1 });
+      }
+      for (const { issue, count } of groupedIssues.values()) {
+        const item = document.createElement('li');
+        const label = document.createElement('strong');
+        label.textContent = `${issue.severity}: `;
+        item.append(label, document.createTextNode(issue.message));
+        const occurrences = document.createElement('span');
+        occurrences.className = 'issue-count';
+        occurrences.textContent = ` · ${count} occurrence${count === 1 ? '' : 's'}`;
+        item.append(occurrences);
+        list.append(item);
+      }
+      byId('normalized').textContent = lastResult.normalizedText;
+      byId('record-details').textContent = JSON.stringify({
+        profile: lastResult.profile,
+        profileVersion: lastResult.profileVersion,
+        engineVersion: lastResult.engineVersion,
+        conversionStatus: lastResult.conversionStatus,
+        reviewStatus: lastResult.reviewStatus,
+        offsetUnit: lastResult.offsetUnit,
+        counts: lastResult.counts,
+        configuration: lastResult.configuration,
+      }, null, 2);
+      byId('version').textContent = `Engine ${lastResult.engineVersion} · ${lastResult.profile} ${lastResult.profileVersion} · review status: ${lastResult.reviewStatus}`;
+      download.disabled = false;
+    } catch (error) {
+      lastResult = null;
+      output.classList.add('empty');
+      output.textContent = 'The reading could not be generated.';
+      status.textContent = 'Conversion error';
+      status.className = 'tag error';
+      byId('review-summary').textContent = error.message;
+      byId('issue-list').replaceChildren();
+      byId('normalized').textContent = '';
+      byId('record-details').textContent = '';
+      download.disabled = true;
+    }
+  }
+
+  byId('convert').addEventListener('click', render);
+  profile.addEventListener('change', render);
+  separator.addEventListener('change', render);
+  preview.addEventListener('change', render);
+  niggahita.addEventListener('change', render);
+  assimilation.addEventListener('change', render);
+  labialV.addEventListener('change', render);
+  source.addEventListener('input', () => {
+    clearTimeout(scheduled);
+    download.disabled = true;
+    scheduled = setTimeout(render, 180);
+  });
+  byId('homage-example').addEventListener('click', () => {
+    source.value = 'Namo tassa bhagavato arahato sammāsambuddhassa.';
+    render();
+  });
+  byId('refuge-example').addEventListener('click', () => {
+    source.value = 'Buddhaṃ saraṇaṃ gacchāmi.\nDhammaṃ saraṇaṃ gacchāmi.\nSaṅghaṃ saraṇaṃ gacchāmi.';
+    render();
+  });
+  download.addEventListener('click', () => {
+    if (!lastResult) return;
+    const blob = new Blob([JSON.stringify(lastResult, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `pali-reading-${lastResult.profile}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  render();
+})();
+  </script>
+</body>
+</html>

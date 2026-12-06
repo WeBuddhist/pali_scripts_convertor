@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { convertPali, SCRIPTS } = require("pali_script_convertor");
+const { convertPali, SCRIPTS } = require("./index");
 
 function runTests() {
   // Roman -> Sinhala

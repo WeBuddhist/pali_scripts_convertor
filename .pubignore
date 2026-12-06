@@ -1,0 +1,10 @@
+node_modules/
+vietnamese/
+index.js
+demo.js
+test.js
+test/vietnamese.test.js
+package.json
+package-lock.json
+tool/
+.github/

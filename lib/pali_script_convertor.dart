@@ -1,3 +1,5 @@
+export 'vietnamese.dart';
+
 class Scripts {
   static const String si = 'si';
   static const String hi = 'hi';

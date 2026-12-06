@@ -351,7 +351,59 @@ function convertPali(text, toScript, fromScript = null) {
   return PaliConverter.convert(normalized, toScript);
 }
 
+const vietnameseEngine = require("./vietnamese/dist/engine.cjs");
+
+// Only letters and vowel signs of another script count. Roman text often carries
+// a stray danda (॥3॥) or foreign digit, and must not be sent through the script
+// converter, which would rewrite its punctuation and capitals.
+const LETTER_OR_MARK = /[\p{L}\p{M}]/u;
+
+function containsNonRomanScript(text) {
+  for (const char of text) {
+    const script = detectScriptByCodePoint(char.charCodeAt(0));
+    if (script !== -1 && script !== SCRIPTS.RO && LETTER_OR_MARK.test(char)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Convert Pali in any supported script into a Vietnamese pronunciation aid.
+ *
+ * Text in another script is first converted to Roman with convertPali; Roman
+ * input is used exactly as given. The result is the pronunciation engine's
+ * result object (phoneticText, previewText, issues, alignment, ...) with two
+ * extra fields: inputText (what was passed in) and romanText (what was read).
+ * Alignment offsets refer to romanText.
+ */
+function convertPaliToVietnamese(text, options = {}) {
+  if (typeof text !== "string") {
+    throw new TypeError("text must be a string");
+  }
+  if (options === null || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("options must be an object");
+  }
+  const { fromScript = null, ...engineOptions } = options;
+  if (fromScript !== null && !(fromScript in scriptIndex)) {
+    throw new Error(`Unsupported source script: ${fromScript}`);
+  }
+
+  let romanText = text;
+  if (fromScript !== null && fromScript !== SCRIPTS.RO) {
+    romanText = convertPali(text, SCRIPTS.RO, fromScript);
+  } else if (fromScript === null && containsNonRomanScript(text.normalize("NFC"))) {
+    romanText = convertPali(text, SCRIPTS.RO);
+  }
+
+  const result = vietnameseEngine.convertPaliToVietnamese(romanText, engineOptions);
+  return { ...result, inputText: text, romanText };
+}
+
 module.exports = {
   convertPali,
+  convertPaliToVietnamese,
+  VIETNAMESE_PROFILES: vietnameseEngine.PROFILES,
+  VIETNAMESE_ENGINE_VERSION: vietnameseEngine.ENGINE_VERSION,
   SCRIPTS,
 };
