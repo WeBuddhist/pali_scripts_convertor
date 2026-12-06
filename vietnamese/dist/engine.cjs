@@ -1,6 +1,4 @@
-// Pāli → Vietnamese pronunciation engine 0.3.0.
-// Generated with esbuild from https://github.com/WeBuddhist/pali-vietnamese-pronunciation (src/), MIT licence.
-// Do not edit by hand: change the source there and rebuild with `npm run build:vietnamese`.
+// Generated from vietnamese/src with npm run build:vietnamese. Do not edit by hand.
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -19,7 +17,7 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// pali-vietnamese-pronunciation/src/index.js
+// vietnamese/src/index.js
 var index_exports = {};
 __export(index_exports, {
   ENGINE_VERSION: () => ENGINE_VERSION,
@@ -30,7 +28,7 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 
-// pali-vietnamese-pronunciation/src/pali.js
+// vietnamese/src/pali.js
 var VOWELS = /* @__PURE__ */ new Set(["a", "ā", "i", "ī", "u", "ū", "e", "o"]);
 var LONG_VOWELS = /* @__PURE__ */ new Set(["ā", "ī", "ū"]);
 var DIGRAPHS = /* @__PURE__ */ new Set(["kh", "gh", "ch", "jh", "ṭh", "ḍh", "th", "dh", "ph", "bh"]);
@@ -406,7 +404,7 @@ function analyzePali(text, options = {}) {
   return { ...normalization, tokens, issues };
 }
 
-// pali-vietnamese-pronunciation/src/profiles.js
+// vietnamese/src/profiles.js
 var commonOnsets = {
   k: "c",
   kh: "kh",
@@ -530,7 +528,7 @@ function addAcute(vowel) {
   return (vowel.normalize("NFD") + "́").normalize("NFC");
 }
 
-// pali-vietnamese-pronunciation/src/index.js
+// vietnamese/src/index.js
 var ENGINE_VERSION = "0.3.0";
 var FRONT_VOWELS = /* @__PURE__ */ new Set(["i", "ī", "e"]);
 var VELARS = /* @__PURE__ */ new Set(["k", "kh", "g", "gh"]);

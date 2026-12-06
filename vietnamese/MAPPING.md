@@ -4,7 +4,7 @@
 
 `vi-study` is the default because it keeps the written long vowels `ā ī ū` visible. `vi-chant` offers a consistent selection of traditional-style Vietnamese chanting spellings. Both are deliberately approximate. Keep the original Pāli available beside the output; the original and the per-phoneme information preserve distinctions that the displayed reading merges.
 
-The tables below specify this package's choices. References such as **S1** resolve to [SOURCES.md](SOURCES.md). A cited source motivates a choice; it does not certify the resulting package.
+The tables below specify this package's choices. References such as **S1** resolve to [docs/SOURCES.md](docs/SOURCES.md). A cited source motivates a choice; it does not certify the resulting package.
 
 ## 1. Vowels and reading marks
 

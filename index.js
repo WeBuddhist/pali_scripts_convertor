@@ -351,7 +351,7 @@ function convertPali(text, toScript, fromScript = null) {
   return PaliConverter.convert(normalized, toScript);
 }
 
-const vietnameseEngine = require("./vietnamese/engine");
+const vietnameseEngine = require("./vietnamese/dist/engine.cjs");
 
 function containsNonRomanScript(text) {
   for (let i = 0; i < text.length; i += 1) {

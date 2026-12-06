@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { convertPali, convertPaliToVietnamese, SCRIPTS, VIETNAMESE_PROFILES, VIETNAMESE_ENGINE_VERSION } = require("../index");
-const reference = require("./vietnamese-reference-cases.json");
+const reference = require("../vietnamese/tests/fixtures/reference-cases.json");
 
 const chant = (text, options = {}) => convertPaliToVietnamese(text, { profile: "vi-chant", ...options });
 

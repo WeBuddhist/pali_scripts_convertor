@@ -127,7 +127,13 @@ It returns an object. The main fields:
 
 Every result has `reviewStatus: "unreviewed"`. The readings follow published Vietnamese teaching tables, but no Vietnamese Pali teacher has reviewed the output yet.
 
-The rules, with a source for each choice, are in [docs/vietnamese/MAPPING.md](docs/vietnamese/MAPPING.md) and [docs/vietnamese/SOURCES.md](docs/vietnamese/SOURCES.md). The engine in `vietnamese/engine.js` is built from [WeBuddhist/pali-vietnamese-pronunciation](https://github.com/WeBuddhist/pali-vietnamese-pronunciation), which also has a command-line tool, a browser demo and the full validation record. Change the rules there and rebuild with `npm run build:vietnamese`.
+Everything for this feature lives in [`vietnamese/`](vietnamese/README.md):
+
+- [vietnamese/MAPPING.md](vietnamese/MAPPING.md): every rule, with a source for each choice ([sources](vietnamese/docs/SOURCES.md)).
+- [vietnamese/docs/VALIDATION.md](vietnamese/docs/VALIDATION.md): what was tested and what the numbers do and do not show.
+- `vietnamese/demo.html`: open it in a browser to try the converter offline.
+- `pali-vi`: a command-line tool for text files and JSONL records, for example `npx pali-vi --input chant.txt --profile vi-chant --plain`.
+- `vietnamese/src/`: the engine source. After changing it, run `npm run build:vietnamese` and `npm test`.
 
 ### Script support for Vietnamese
 
