@@ -1,6 +1,6 @@
 # Pali Script Convertor
 
-Convert Pali text between multiple scripts (Sinhala, Roman, Devanagari, Thai, Myanmar, Khmer, and more), and into a Vietnamese pronunciation aid for chanting and study.
+Convert Pali text between multiple scripts (Sinhala, Roman, Devanagari, Thai, Myanmar, Khmer, and more), and into pronunciation aids for Vietnamese, French and Portuguese readers.
 
 ## Install
 
@@ -74,13 +74,19 @@ These are **lossless**: each is a different way of writing the same Pali letters
 ### Lossy targets
 
 - `SCRIPTS.VI` -> `vi` (Vietnamese pronunciation)
+- `SCRIPTS.FR` -> `fr` (French pronunciation)
+- `SCRIPTS.PT` -> `pt` (Portuguese pronunciation, for Brazil and Portugal)
 
-A lossy target is a reading aid, not a script. Several Pali sounds share one Vietnamese spelling, so the result cannot be converted back. `SCRIPTS.VI` works as `toScript` only; using it as `fromScript` throws. `LOSSY_SCRIPTS` lists these codes and `isLossyScript(code)` tests one.
+A lossy target is a reading aid, not a script. It respells Pali so a reader of that language says it correctly, and several Pali sounds share one spelling, so the result cannot be converted back. These codes work as `toScript` only; using one as `fromScript` throws. `LOSSY_SCRIPTS` lists these codes and `isLossyScript(code)` tests one.
 
 ```js
 convertPali("Buddhaṃ saraṇaṃ gacchāmi", SCRIPTS.VI);          // Bút-thăng xá-rá-năng gắt-cha-mí
 convertPali("बुद्धं सरणं गच्छामि", SCRIPTS.VI, SCRIPTS.HI);   // Bút-thăng xá-rá-năng gắt-cha-mí
+convertPali("Buddhaṃ saraṇaṃ gacchāmi", SCRIPTS.FR);          // Boud-dʰang sa-ra-nang gat-tchʰâ-mi
+convertPali("Buddhaṃ saraṇaṃ gacchāmi", SCRIPTS.PT);          // Bud-dʰam sa-ra-nam gat-tchʰaa-mi
 ```
+
+In French and Portuguese, `ʰ` marks an aspirated consonant (a breath after it), because `ph`, `th` and `ch` already mean other sounds in those languages.
 
 ## More Examples
 
@@ -96,6 +102,23 @@ console.log(convertPali("dhammo", SCRIPTS.HI, SCRIPTS.RO));
 // Roman -> Thai
 console.log(convertPali("saṅgha", SCRIPTS.THAI, SCRIPTS.RO));
 ```
+
+## French and Portuguese pronunciation
+
+`convertPali(text, SCRIPTS.FR)` and `convertPali(text, SCRIPTS.PT)` return the reading as a string. For warnings, syllable alignment and options, use `convertPaliToPronunciation(text, { profile: "fr" })` or `"pt"`; it takes the same options and returns the same result object as `convertPaliToVietnamese` below.
+
+| Pali | French | Portuguese |
+| --- | --- | --- |
+| `u`, `ū` | `ou`, `oû` | `u`, `uu` |
+| `ā`, `ī` | `â`, `î` | `aa`, `ii` |
+| `e`, `o` | `é`, `ô` | `ê`, `ô` |
+| `c`, `j` | `tch`, `dj` | `tch`, `dj` |
+| `ñ` | `gn` | `nh` |
+| `kh`, `th`, `ph`, `bh` … | `kʰ`, `tʰ`, `pʰ`, `bʰ` … | the same |
+| final `ṃ` | `ng` | `m` |
+| `v` | `v`, or `w` with `labialV: "glide"` | the same |
+
+The rules follow the pronunciation notes of a French chanting book and of Brazilian and Portuguese sources; see [section 7 of the mapping](vietnamese/MAPPING.md) and [the sources](vietnamese/docs/SOURCES.md). One Portuguese profile serves both countries: the Brazilian and European habits that affect Pali cannot be prevented by spelling, so the profile's legend covers them. No French- or Portuguese-speaking Pali teacher has reviewed these readings.
 
 ## Vietnamese pronunciation
 
@@ -122,7 +145,7 @@ convertPaliToVietnamese("बुद्धं सरणं गच्छामि",
 | Option | Values | Default | Meaning |
 | --- | --- | --- | --- |
 | `fromScript` | a `SCRIPTS` code | auto-detect | Source script. Roman input is read exactly as given. |
-| `profile` | `"vi-study"`, `"vi-chant"` | `"vi-study"` | Study keeps `ā ī ū` and voiced `b d g`; chant uses `á í ú` for short open vowels and the traditional `bh → ph`, `dh → th`. |
+| `profile` | `"vi-study"`, `"vi-chant"`, `"fr"`, `"pt"` | `"vi-study"` | Study keeps `ā ī ū` and voiced `b d g`; chant uses `á í ú` for short open vowels and the traditional `bh → ph`, `dh → th`. |
 | `mode` | `"strict"`, `"preview"` | `"strict"` | Strict returns no reading if any word cannot be read; preview marks such words as `⟦…⟧`. |
 | `syllableSeparator` | `"-"`, `" "` | `"-"` | Separator between syllables of one word. |
 | `niggahita` | `"profile"`, `"m"`, `"ng"` | `"profile"` | Reading of final `ṃ`. |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- `SCRIPTS.FR` (`fr`) and `SCRIPTS.PT` (`pt`): French and Portuguese pronunciation aids as lossy targets of `convertPali`. Portuguese is one profile for Brazil and Portugal.
+- `convertPaliToPronunciation` is the language-neutral name of `convertPaliToVietnamese`; pass `profile: "fr"`, `"pt"`, `"vi-chant"` or `"vi-study"`. `PRONUNCIATION_PROFILES` lists them.
+- Engine 0.4.0.
+
 ## 1.3.0
 
 - `SCRIPTS.VI` (`vi`): Vietnamese pronunciation is now a target of `convertPali`, used like any script code. It is marked as lossy and one-way: `LOSSY_SCRIPTS` and `isLossyScript()` are new, and using `SCRIPTS.VI` as the source throws.

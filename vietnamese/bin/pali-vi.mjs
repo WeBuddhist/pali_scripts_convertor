@@ -17,7 +17,7 @@ Usage:
 Options:
   -i, --input PATH            Read UTF-8 text from PATH; - means stdin.
   -o, --output PATH           Write to PATH atomically; - means stdout.
-      --profile ID           vi-study (default) or vi-chant.
+      --profile ID           vi-study (default), vi-chant, fr or pt.
       --preview              Keep reviewable output for unsupported input.
       --plain                Emit the reading aid alone, instead of JSON.
       --jsonl                Convert one JSON object per nonblank input line.

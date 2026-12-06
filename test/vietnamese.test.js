@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { convertPali, convertPaliToVietnamese, LOSSY_SCRIPTS, isLossyScript, SCRIPTS, VIETNAMESE_PROFILES, VIETNAMESE_ENGINE_VERSION } = require("../index");
+const { convertPali, convertPaliToPronunciation, convertPaliToVietnamese, LOSSY_SCRIPTS, isLossyScript, SCRIPTS, VIETNAMESE_PROFILES, VIETNAMESE_ENGINE_VERSION } = require("../index");
 const reference = require("../vietnamese/tests/fixtures/reference-cases.json");
 
 const chant = (text, options = {}) => convertPaliToVietnamese(text, { profile: "vi-chant", ...options });
@@ -57,8 +57,8 @@ test("engine options pass through and bad arguments are refused", () => {
   assert.throws(() => convertPaliToVietnamese(123), /text must be a string/);
   assert.throws(() => convertPaliToVietnamese("buddho", { fromScript: "xx" }), /Unsupported source script/);
   assert.throws(() => convertPaliToVietnamese("buddho", { profile: "nope" }));
-  assert.deepEqual(Object.keys(VIETNAMESE_PROFILES), ["vi-study", "vi-chant"]);
-  assert.equal(VIETNAMESE_ENGINE_VERSION, "0.3.0");
+  assert.deepEqual(Object.keys(VIETNAMESE_PROFILES), ["vi-study", "vi-chant", "fr", "pt"]);
+  assert.equal(VIETNAMESE_ENGINE_VERSION, "0.4.0");
 });
 
 test("older edition styles of Roman text are read", () => {
@@ -77,7 +77,7 @@ test("Roman text with a stray danda is not sent through the script converter", (
 
 test("SCRIPTS.VI is a lossy, one-way target of convertPali", () => {
   assert.equal(SCRIPTS.VI, "vi");
-  assert.deepEqual([...LOSSY_SCRIPTS], ["vi"]);
+  assert.deepEqual([...LOSSY_SCRIPTS], ["vi", "fr", "pt"]);
   assert.equal(isLossyScript(SCRIPTS.VI), true);
   assert.equal(isLossyScript(SCRIPTS.HI), false);
   assert.equal(convertPali("Buddhaṃ saraṇaṃ gacchāmi", SCRIPTS.VI), "Bút-thăng xá-rá-năng gắt-cha-mí");
@@ -95,4 +95,33 @@ test("SCRIPTS.VI is a lossy, one-way target of convertPali", () => {
   for (const code of Object.values(SCRIPTS)) {
     if (!isLossyScript(code)) assert.equal(typeof convertPali("buddho", code, SCRIPTS.RO), "string");
   }
+});
+
+test("French and Portuguese are lossy targets of convertPali", () => {
+  const refuge = "Buddhaṃ saraṇaṃ gacchāmi";
+  assert.equal(convertPali(refuge, SCRIPTS.FR), "Boud-dʰang sa-ra-nang gat-tchʰâ-mi");
+  assert.equal(convertPali(refuge, SCRIPTS.PT), "Bud-dʰam sa-ra-nam gat-tchʰaa-mi");
+  assert.equal(convertPali("बुद्धं सरणं गच्छामि", SCRIPTS.FR, SCRIPTS.HI), "Boud-dʰang sa-ra-nang gat-tchʰâ-mi");
+  assert.equal(convertPali("बुद्धं सरणं गच्छामि", SCRIPTS.PT), "Bud-dʰam sa-ra-nam gat-tchʰaa-mi");
+  assert.equal(convertPali("Namo tassa bhagavato arahato sammāsambuddhassa.", SCRIPTS.FR),
+    "Na-mô tas-sa bʰa-ga-va-tô a-ra-ha-tô sam-mâ-sam-boud-dʰas-sa.");
+  assert.equal(convertPali("Namo tassa bhagavato arahato sammāsambuddhassa.", SCRIPTS.PT),
+    "Na-mô tas-sa bʰa-ga-va-tô a-ra-ha-tô sam-maa-sam-bud-dʰas-sa.");
+  for (const code of [SCRIPTS.FR, SCRIPTS.PT]) {
+    assert.equal(isLossyScript(code), true);
+    assert.throws(() => convertPali("buddho", SCRIPTS.RO, code), /lossy, one-way target/);
+    assert.equal(convertPali("buddho xyz", code).endsWith(" xyz"), true);
+  }
+});
+
+test("convertPaliToPronunciation gives the full result for any profile", () => {
+  const fr = convertPaliToPronunciation("Pañca sīlāni, ñāṇaṃ", { profile: "fr" });
+  assert.equal(fr.phoneticText, "Pan-tcha sî-lâ-ni, gnâ-nang");
+  assert.equal(fr.conversionStatus, "complete");
+  assert.equal(fr.needsReview, false);
+  const pt = convertPaliToPronunciation("Pañca sīlāni, ñāṇaṃ", { profile: "pt", labialV: "glide" });
+  assert.equal(pt.phoneticText, "Pan-tcha sii-laa-ni, nhaa-nam");
+  assert.equal(convertPaliToPronunciation("vandāmi", { profile: "fr", labialV: "glide" }).phoneticText, "wan-dâ-mi");
+  assert.equal(convertPaliToPronunciation("buddhaṃ", { profile: "pt", niggahita: "ng" }).phoneticText, "bud-dʰang");
+  assert.deepEqual(fr.alignment.filter((u) => u.kind === "syllable").map((u) => u.sourceText), ["Pañ", "ca", "sī", "lā", "ni", "ñā", "ṇaṃ"]);
 });
