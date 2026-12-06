@@ -82,6 +82,24 @@ Hộ Pháp's appendix has a list of about a hundred conjuncts with a Vietnamese 
 
 Both threads report that `brahma` is traditionally recited as `bramha`, and the first lists Asokan spellings with `mh` (`bamhana`, `bramhaṇa`). From version 0.3.0 both profiles read written `hm` as `mh`. One contributor to the second thread argues that the `mh` reading is later than the spelling; the package follows current recitation practice and keeps `hm` in the source and alignment.
 
+## S9 — Dhamma de la Forêt: French chanting book
+
+* "Puja. Chants Palis (phonétique et traduction en français)": <http://www.dhammadelaforet.org/sommaire/puja/puja.pdf>
+
+Its page "Prononciation du pāli" is the basis of the `fr` profile: `E` is always `É`, `O` is always long, `U` is always `OU`, the vowels with a macron are long, `C` is `TCH`, `J` is `DJ`, `Ñ` is as in `mignon`, `V` is like a `W`, `Ṅ` and `Ṁ` are as in the word `langue`, and a consonant followed by `H` is aspirated. Only this pronunciation page was read (through a search excerpt; the file itself could not be downloaded when the profile was written), so the profile follows its stated rules, not the spelling of its chant lines.
+
+## S10 — Brazilian transliteration and pronunciation note
+
+* "Nota sobre transliteração e pronúncia", in a Universidade Federal de Juiz de Fora thesis: <https://repositorio.ufjf.br/jspui/bitstream/ufjf/1186/1/matheuslandaudecarvalho.pdf>
+
+Written for Sanskrit in IAST, which shares these letters with Pāli. Basis of the `pt` profile for `c → tch` (as in `tchê`), `j → dj` (as in `Djalma`), `ñ → nh` before a vowel (as in `senha`) and a nasalised vowel before a palatal stop (as in `canja`), `ṅ` before a velar as in `tanga`, the aspirates as the consonant plus a breath, and `r` as in `caro`. It describes `h` as a strong aspirated `r`; the profile keeps the letter `h` and explains it in the legend, because `rr` means a different sound in Portugal.
+
+## S11 — Sumedhārāma (Portugal): Pāli pronunciation appendix
+
+* "Código de Disciplina Monástica dos Bhikkhus: Um Guia para Leigos", Apêndice C, Pronúncia em Pali: <https://sumedharama.pt/wp-content/uploads/Publications/01-2009-codigo-monastico/Codigo-Monastico-Um-Guia-Para-Leigos.pdf>
+
+A European Portuguese source from a Theravāda monastery. Basis for `e` as in `rei`, `ñ` as in `canhoto`, `ṃ` as a pure nasal as in `manga`, `v` as in `Wilson`, the aspirates as the consonant followed by an audible `h`, and long `ī`, `ū` written doubled (`ii`, `uu`), which the profile extends to `aa`.
+
 ## Related software inspected
 
 These links explain why the implementation is a separate Vietnamese reading layer rather than a new name for an existing Indic-script target:

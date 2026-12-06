@@ -2,7 +2,7 @@ import { analyzePali, normalizePali } from './pali.js';
 import { PROFILES, PALI_FEATURES, addAcute } from './profiles.js';
 
 export { analyzePali, normalizePali, PROFILES };
-export const ENGINE_VERSION = '0.3.0';
+export const ENGINE_VERSION = '0.4.0';
 
 const FRONT_VOWELS = new Set(['i', 'ī', 'e']);
 const VELARS = new Set(['k', 'kh', 'g', 'gh']);
@@ -147,7 +147,81 @@ function codaReading(grapheme, vowel, nextOnset, profile, options, issues, ruleI
   return {text: '', stop: false};
 }
 
+const LATIN_STOP_CODAS = Object.freeze({
+  k: 'k', kh: 'k', g: 'g', gh: 'g', c: 't', ch: 't', j: 'd', jh: 'd',
+  'ṭ': 't', 'ṭh': 't', 'ḍ': 'd', 'ḍh': 'd', t: 't', th: 't', d: 'd', dh: 'd',
+  p: 'p', ph: 'p', b: 'b', bh: 'b',
+});
+
+/**
+ * French and Portuguese respelling. The syllable division is shared with the
+ * Vietnamese profiles; only the letters differ. Nothing is merged except the
+ * retroflex and dental series and the place of a syllable-final nasal.
+ */
+function renderLatinSyllable(syllable, nextSyllable, profile, options, previousSyllable) {
+  const issues = [];
+  const ruleIds = [`latin.${profile.id}`];
+  const vowel = syllable.vowelGrapheme.value;
+  const nextOnset = nextSyllable?.onsetGraphemes[0]?.value;
+  const onsetParts = syllable.onsetGraphemes.map((g, index, all) => {
+    const p = g.value;
+    if (PALI_FEATURES[p]?.place === 'retroflex') {
+      issues.push(makeIssue('RETROFLEX_APPROXIMATION',
+        'The reading aid uses the plain consonant; curl the tongue back for the retroflex sound.', 'info', g, {phoneme: p}));
+    }
+    if (p === 'v' && options.labialV === 'glide') return 'w';
+    if (p === 'g' && index === all.length - 1 && FRONT_VOWELS.has(vowel)) return profile.hardGBeforeFrontVowel;
+    return profile.onsets[p];
+  });
+  if (onsetParts.length === 1 && syllable.onsetGraphemes[0].value === 'm'
+    && previousSyllable?.codaGraphemes.at(-1)?.value === 'h') onsetParts[0] = 'h';
+  let nucleus = profile.vowels[vowel];
+  const coda = syllable.codaGraphemes.map(g => {
+    const p = g.value;
+    if (p === 'ṃ') {
+      const fallback = options.niggahita === 'profile' ? profile.niggahita : options.niggahita;
+      if (!options.assimilateNiggahita || !nextOnset) return fallback;
+      if (LABIALS.has(nextOnset) || nextOnset === 'm') return 'm';
+      if (VELARS.has(nextOnset) || PALATALS.has(nextOnset) || DENTALS_RETROFLEXES.has(nextOnset)
+        || ['ṅ', 'ñ', 'n', 'ṇ'].includes(nextOnset)) return 'n';
+      return fallback;
+    }
+    if (LATIN_STOP_CODAS[p]) return LATIN_STOP_CODAS[p];
+    if (p === 'm') return 'm';
+    if (NASALS.has(p)) return 'n';
+    if (p === 'y') return ['i', 'ī'].includes(vowel) ? 'y' : (['a', 'ā'].includes(vowel) ? profile.yCodaAfterA : profile.yCoda);
+    if (p === 'h' && nextOnset === 'm') {
+      issues.push(makeIssue('HM_READ_AS_MH',
+        'Written hm is read mh, as in traditional recitation (brahma → bram-ha).', 'info', g, {phoneme: p}));
+      return 'm';
+    }
+    if (p === 'l' || p === 'ḷ') return 'l';
+    if (p === 's' || p === 'r') return p;
+    if (p === 'h' || p === 'v') {
+      issues.push(makeIssue('UNUSUAL_CODA',
+        'This consonant closes a syllable, which is unusual in Pāli; it is kept as written.', 'warning', g, {phoneme: p}));
+      return p;
+    }
+    issues.push(makeIssue('UNMAPPED_CODA', 'This coda has no pronunciation rule.', 'error', g));
+    return '';
+  });
+  const text = (onsetParts.join('') + nucleus + coda.join('')).normalize('NFC');
+  return {text, issues, ruleIds, features: {
+    orthographicVowel: vowel,
+    vowelLength: syllable.vowelLength,
+    resolvedVowelLength: syllable.resolvedVowelLength,
+    vowelLengthBasis: syllable.vowelLengthBasis,
+    stopClosed: syllable.codaGraphemes.some(g => Boolean(LATIN_STOP_CODAS[g.value])),
+    phonemes: [
+      ...syllable.onsetGraphemes.map(g => featuresFor(g, 'onset')),
+      featuresFor(syllable.vowelGrapheme, 'vowel'),
+      ...syllable.codaGraphemes.map(g => featuresFor(g, 'coda'))
+    ]
+  }};
+}
+
 function renderSyllable(syllable, nextSyllable, profile, options, previousSyllable) {
+  if (profile.family === 'latin') return renderLatinSyllable(syllable, nextSyllable, profile, options, previousSyllable);
   const issues = [];
   const ruleIds = [];
   const vowel = syllable.vowelGrapheme.value;

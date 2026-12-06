@@ -1,14 +1,16 @@
-# Validation record — version 0.3.0
+# Validation record — version 0.4.0
+
+**French and Portuguese (new in 0.4.0).** The `fr` and `pt` profiles have 8 hand-derived reference cases each and were run over the 42-sutta sample below (8,621 segments): no rejections, no alignment mismatches, and the same 8 warnings as the Vietnamese profiles. There is no published French or Portuguese phonetic corpus to compare against, and no teacher review. The rest of this record concerns the Vietnamese profiles, whose readings did not change in 0.4.0.
 
 Checked on **5 December 2026**, using **Node 22.23.5**. This record separates implementation integrity, compatibility with an existing reading convention, and human pronunciation review. The package has not been certified by a Vietnamese Pāli teacher.
 
 ## 1. Automated engineering tests
 
-The release suite contains **152 passing tests**:
+The release suite contains **168 passing tests**:
 
 | Area | Checks |
 | --- | ---: |
-| Hand-derived profile expectations | 76 (38 cases × 2 profiles) |
+| Hand-derived profile expectations | 92 (46 cases × 2 profiles) |
 | Additional renderer/API regressions | 15 |
 | Parser and normalization | 21 |
 | Alignment and other invariants | 14 |

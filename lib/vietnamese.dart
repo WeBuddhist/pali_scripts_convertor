@@ -11,7 +11,7 @@ library;
 
 import 'pali_script_convertor.dart' show Scripts, convertPali;
 
-const String vietnameseEngineVersion = '0.3.0';
+const String vietnameseEngineVersion = '0.4.0';
 
 class VietnameseProfile {
   const VietnameseProfile({
@@ -25,6 +25,10 @@ class VietnameseProfile {
     required this.niggahita,
     required this.palatalNasalCoda,
     required this.lateralCoda,
+    this.family = 'vietnamese',
+    this.hardGBeforeFrontVowel = 'gu',
+    this.yCodaAfterA = 'i',
+    this.yCoda = 'i',
   });
 
   final String id;
@@ -37,7 +41,29 @@ class VietnameseProfile {
   final String niggahita;
   final String palatalNasalCoda;
   final String lateralCoda;
+
+  /// `vietnamese`, or `latin` for the French and Portuguese respellings.
+  final String family;
+  final String hardGBeforeFrontVowel;
+  final String yCodaAfterA;
+  final String yCoda;
 }
+
+/// French and Portuguese share these onsets; every aspirate is marked with ʰ.
+const Map<String, String> _latinOnsets = <String, String>{
+  'k': 'k', 'kh': 'kʰ', 'g': 'g', 'gh': 'gʰ', 'ṅ': 'ng',
+  'c': 'tch', 'ch': 'tchʰ', 'j': 'dj', 'jh': 'djʰ', 'ñ': 'gn',
+  'ṭ': 't', 'ṭh': 'tʰ', 'ḍ': 'd', 'ḍh': 'dʰ', 'ṇ': 'n',
+  't': 't', 'th': 'tʰ', 'd': 'd', 'dh': 'dʰ', 'n': 'n',
+  'p': 'p', 'ph': 'pʰ', 'b': 'b', 'bh': 'bʰ', 'm': 'm',
+  'y': 'y', 'r': 'r', 'l': 'l', 'v': 'v', 's': 's', 'h': 'h', 'ḷ': 'l',
+};
+
+const Map<String, String> _latinStopCodas = <String, String>{
+  'k': 'k', 'kh': 'k', 'g': 'g', 'gh': 'g', 'c': 't', 'ch': 't', 'j': 'd', 'jh': 'd',
+  'ṭ': 't', 'ṭh': 't', 'ḍ': 'd', 'ḍh': 'd', 't': 't', 'th': 't', 'd': 'd', 'dh': 'd',
+  'p': 'p', 'ph': 'p', 'b': 'b', 'bh': 'b',
+};
 
 const Map<String, String> _commonOnsets = <String, String>{
   'k': 'c', 'kh': 'kh', 'g': 'g', 'gh': 'g', 'ṅ': 'ng',
@@ -48,7 +74,7 @@ const Map<String, String> _commonOnsets = <String, String>{
   'y': 'y', 'r': 'r', 'l': 'l', 'v': 'v', 's': 'x', 'h': 'h', 'ḷ': 'l',
 };
 
-/// The two reading profiles: `vi-study` (default) and `vi-chant`.
+/// The reading profiles: `vi-study` (default), `vi-chant`, `fr` and `pt`.
 final Map<String, VietnameseProfile> vietnameseProfiles = <String, VietnameseProfile>{
   'vi-study': const VietnameseProfile(
     id: 'vi-study',
@@ -77,7 +103,38 @@ final Map<String, VietnameseProfile> vietnameseProfiles = <String, VietnamesePro
     palatalNasalCoda: 'nh',
     lateralCoda: 'n',
   ),
+  'fr': const VietnameseProfile(
+    id: 'fr',
+    version: '0.4.0',
+    label: 'French pronunciation aid',
+    family: 'latin',
+    onsets: _latinOnsets,
+    vowels: <String, String>{'a': 'a', 'ā': 'â', 'i': 'i', 'ī': 'î', 'u': 'ou', 'ū': 'oû', 'e': 'é', 'o': 'ô'},
+    shortOpenAccent: false,
+    shortClosedA: 'a',
+    niggahita: 'ng',
+    palatalNasalCoda: 'n',
+    lateralCoda: 'l',
+    yCodaAfterA: 'ï',
+    yCoda: 'y',
+  ),
+  'pt': VietnameseProfile(
+    id: 'pt',
+    version: '0.4.0',
+    label: 'Portuguese pronunciation aid',
+    family: 'latin',
+    onsets: <String, String>{..._latinOnsets, 'ñ': 'nh'},
+    vowels: const <String, String>{'a': 'a', 'ā': 'aa', 'i': 'i', 'ī': 'ii', 'u': 'u', 'ū': 'uu', 'e': 'ê', 'o': 'ô'},
+    shortOpenAccent: false,
+    shortClosedA: 'a',
+    niggahita: 'm',
+    palatalNasalCoda: 'n',
+    lateralCoda: 'l',
+  ),
 };
+
+/// The same map under a language-neutral name.
+Map<String, VietnameseProfile> get pronunciationProfiles => vietnameseProfiles;
 
 class VietnameseIssue {
   const VietnameseIssue(this.code, this.message, this.severity, this.sourceStart, this.sourceEnd);
@@ -592,7 +649,77 @@ _Coda _codaReading(_Grapheme g, String vowel, String? nextOnset, VietnameseProfi
   return _Coda('', false);
 }
 
+/// French and Portuguese respelling: same syllables, different letters.
+String _renderLatinSyllable(_Syllable s, _Syllable? next, _Syllable? previous, VietnameseProfile profile, _Config config, List<VietnameseIssue> issues) {
+  final String vowel = s.vowel.value;
+  final String? nextOnset = next != null && next.onset.isNotEmpty ? next.onset.first.value : null;
+  final List<String> onsetParts = <String>[];
+  for (var i = 0; i < s.onset.length; i++) {
+    final _Grapheme g = s.onset[i];
+    final String p = g.value;
+    if (_retroflexes.contains(p)) {
+      issues.add(VietnameseIssue('RETROFLEX_APPROXIMATION',
+          'The reading aid uses the plain consonant; curl the tongue back for the retroflex sound.', 'info', g.start, g.end));
+    }
+    if (p == 'v' && config.labialV == 'glide') {
+      onsetParts.add('w');
+    } else if (p == 'g' && i == s.onset.length - 1 && _frontVowels.contains(vowel)) {
+      onsetParts.add(profile.hardGBeforeFrontVowel);
+    } else {
+      onsetParts.add(profile.onsets[p]!);
+    }
+  }
+  if (onsetParts.length == 1 && s.onset[0].value == 'm' && previous != null && previous.coda.isNotEmpty && previous.coda.last.value == 'h') {
+    onsetParts[0] = 'h';
+  }
+  final StringBuffer coda = StringBuffer();
+  for (final _Grapheme g in s.coda) {
+    final String p = g.value;
+    if (p == 'ṃ') {
+      final String fallback = config.niggahita == 'profile' ? profile.niggahita : config.niggahita;
+      if (!config.assimilate || nextOnset == null) {
+        coda.write(fallback);
+      } else if (_labials.contains(nextOnset) || nextOnset == 'm') {
+        coda.write('m');
+      } else if (_velars.contains(nextOnset) ||
+          _palatals.contains(nextOnset) ||
+          _dentalsRetroflexes.contains(nextOnset) ||
+          nextOnset == 'ṅ' ||
+          nextOnset == 'ñ' ||
+          nextOnset == 'n' ||
+          nextOnset == 'ṇ') {
+        coda.write('n');
+      } else {
+        coda.write(fallback);
+      }
+    } else if (_latinStopCodas.containsKey(p)) {
+      coda.write(_latinStopCodas[p]);
+    } else if (p == 'm') {
+      coda.write('m');
+    } else if (_nasals.contains(p)) {
+      coda.write('n');
+    } else if (p == 'y') {
+      coda.write(vowel == 'i' || vowel == 'ī' ? 'y' : (vowel == 'a' || vowel == 'ā' ? profile.yCodaAfterA : profile.yCoda));
+    } else if (p == 'h' && nextOnset == 'm') {
+      issues.add(VietnameseIssue('HM_READ_AS_MH', 'Written hm is read mh, as in traditional recitation (brahma → bram-ha).', 'info', g.start, g.end));
+      coda.write('m');
+    } else if (p == 'l' || p == 'ḷ') {
+      coda.write('l');
+    } else if (p == 's' || p == 'r') {
+      coda.write(p);
+    } else if (p == 'h' || p == 'v') {
+      issues.add(VietnameseIssue('UNUSUAL_CODA',
+          'This consonant closes a syllable, which is unusual in Pāli; it is kept as written.', 'warning', g.start, g.end));
+      coda.write(p);
+    } else {
+      issues.add(VietnameseIssue('UNMAPPED_CODA', 'This coda has no pronunciation rule.', 'error', g.start, g.end));
+    }
+  }
+  return onsetParts.join() + profile.vowels[vowel]! + coda.toString();
+}
+
 String _renderSyllable(_Syllable s, _Syllable? next, _Syllable? previous, VietnameseProfile profile, _Config config, List<VietnameseIssue> issues) {
+  if (profile.family == 'latin') return _renderLatinSyllable(s, next, previous, profile, config, issues);
   final String vowel = s.vowel.value;
   final String? nextOnset = next != null && next.onset.isNotEmpty ? next.onset.first.value : null;
   final List<String> onsetValues = s.onset.map((_Grapheme g) => g.value).toList();
@@ -670,12 +797,34 @@ bool _hasNonRomanScript(String text) {
   return false;
 }
 
-/// Converts Pali in any supported script into a Vietnamese pronunciation aid.
+/// The language-neutral name of [convertPaliToVietnamese]: pass `profile: 'fr'`,
+/// `'pt'`, `'vi-chant'` or `'vi-study'`.
+VietnameseResult convertPaliToPronunciation(
+  String text, {
+  String profile = 'vi-study',
+  String mode = 'strict',
+  String syllableSeparator = '-',
+  String niggahita = 'profile',
+  bool assimilateNiggahita = true,
+  String labialV = 'v',
+  String? fromScript,
+}) =>
+    convertPaliToVietnamese(text,
+        profile: profile,
+        mode: mode,
+        syllableSeparator: syllableSeparator,
+        niggahita: niggahita,
+        assimilateNiggahita: assimilateNiggahita,
+        labialV: labialV,
+        fromScript: fromScript);
+
+/// Converts Pali in any supported script into a pronunciation aid (Vietnamese, French or Portuguese).
 ///
 /// Text in another script is first converted to Roman with [convertPali];
 /// Roman input is read exactly as given.
 ///
-/// - [profile]: `vi-study` (default, keeps ā ī ū) or `vi-chant` (traditional chanting style).
+/// - [profile]: `vi-study` (default, keeps ā ī ū), `vi-chant` (traditional chanting style),
+///   `fr` (French) or `pt` (Portuguese).
 /// - [mode]: `strict` (default) returns a null [VietnameseResult.phoneticText] if any word
 ///   cannot be read; `preview` marks such words as ⟦…⟧.
 /// - [niggahita]: `profile`, `m` or `ng` for final ṃ.

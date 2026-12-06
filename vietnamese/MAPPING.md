@@ -1,6 +1,6 @@
 # Vietnamese reading profiles
 
-**Specification version: 0.3.0.** These profiles generate pronunciation aids for Roman Pāli. They do not translate the meaning of a passage. Neither profile is a Vietnamese transcription standard, a phonetic alphabet, or an exact reproduction of a particular chanting book.
+**Specification version: 0.4.0.** Sections 1–6 describe the two Vietnamese profiles; section 7 describes the French and Portuguese profiles. These profiles generate pronunciation aids for Roman Pāli. They do not translate the meaning of a passage. Neither profile is a Vietnamese transcription standard, a phonetic alphabet, or an exact reproduction of a particular chanting book.
 
 `vi-study` is the default because it keeps the written long vowels `ā ī ū` visible. `vi-chant` offers a consistent selection of traditional-style Vietnamese chanting spellings. Both are deliberately approximate. Keep the original Pāli available beside the output; the original and the per-phoneme information preserve distinctions that the displayed reading merges.
 
@@ -181,3 +181,62 @@ Keep a reading legend and the original Pāli accessible. Surface warnings about 
 Apply the rules to the exact input forms. Do not replace an inflected word with a dictionary headword's pronunciation. Do not infer missing long marks, silently repair unusual words, or claim that a successful conversion proves linguistic correctness. A corpus rollout needs review of flagged patterns and representative passages by the intended Vietnamese teaching community.
 
 Any change that alters readings should change the profile version and the corresponding independent fixtures. Retain the profile ID and version with generated corpus data so that a later correction can be reproduced.
+
+
+## 7. French and Portuguese profiles (`fr`, `pt`)
+
+Added in engine 0.4.0. A French or Portuguese reader can already read Roman letters, so these profiles change only what that reader would otherwise say wrongly. They share the syllable division, elision handling, input aliases and the `hm → mh` reading of section 3a, and one renderer. **Neither has been reviewed by a French- or Portuguese-speaking Pāli teacher.**
+
+One `pt` profile serves Brazil and Portugal. The differences between the two that matter for Pāli (Brazilian `ti`/`di`, initial `r`, final `l`; European vowel reduction) are things no Portuguese spelling can prevent, so they are handled in the legend, not by a second spelling.
+
+### Vowels
+
+| Pāli | `fr` | `pt` | Basis |
+| --- | --- | --- | --- |
+| `a` | `a` | `a` | |
+| `ā` | `â` | `aa` | Long vowels last twice as long (**S9**). **S11** itself writes long vowels doubled (`ii`, `uu`). |
+| `i`, `ī` | `i`, `î` | `i`, `ii` | |
+| `u`, `ū` | `ou`, `oû` | `u`, `uu` | French `u` is another sound; "U … toujours prononcé OU" (**S9**). |
+| `e` | `é` | `ê` | "E … toujours prononcé É" (**S9**); `e` as in `rei` (**S11**). The accent also stops a final `e` from being dropped or reduced. |
+| `o` | `ô` | `ô` | "O … toujours long" (**S9**). `ô` stops Portuguese final `o` from becoming `u`. |
+
+### Consonants at the start of a syllable
+
+| Pāli | `fr` | `pt` | Basis |
+| --- | --- | --- | --- |
+| `c` | `tch` | `tch` | **S9**, **S10**. |
+| `j` | `dj` | `dj` | **S9**, **S10**. |
+| `ñ` | `gn` | `nh` | `mignon` (**S9**); `senha` (**S10**), `canhoto` (**S11**). |
+| aspirates `kh gh ch jh ṭh ḍh th dh ph bh` | base + `ʰ` | base + `ʰ` | All three sources say the consonant is followed by an audible breath. The letters `ph`, `th`, `ch` already mean other sounds in both languages, so the breath is written `ʰ`: `pʰ`, `tʰ`, `tchʰ`, `bʰ`. Package spelling decision. |
+| `g` before `i ī e` | `gu` | `gu` | Keeps `g` hard (`gihī → gui-hî`). Package spelling decision. |
+| `ṭ ḍ ṇ ḷ` | `t d n l` | `t d n l` | Reported as `RETROFLEX_APPROXIMATION`. |
+| `v` | `v` | `v` | `labialV: 'glide'` writes `w`, the reading both **S9** and **S11** give. |
+| `ṅ` | `ng` | `ng` | Rare at the start of a syllable. |
+| others (`k g t d n p b m y r l s h`) | unchanged | unchanged | "aproxima-se de sua pronúncia em português" (**S10**). |
+
+### Consonants at the end of a syllable
+
+| Pāli | Reading | Note |
+| --- | --- | --- |
+| a doubled or clustered stop | its plain letter: `k g t d p b` | `bud-dʰa`, `duk-kʰa`. `c` and `j` are `t` and `d`: `gacchāmi → gat-tchʰâ-mi`, `vijjā → vid-djâ`. |
+| `ṅ ñ ṇ n` | `n` | `saṅgha → san-gʰa`, `pañca → pan-tcha`. **S10** describes `ṅ` and `ñ` before a stop as nasalising the vowel, as in `tanga`, `canja`. |
+| `m` | `m` | |
+| `ṃ` at the end of a word | `fr`: `ng`; `pt`: `m` | "comme dans le mot langue" (**S9**); a pure nasal as in `manga` (**S11**). Change with the `niggahita` option. |
+| `ṃ` before a consonant in the same word | `m` before `p ph b bh m`, `n` before other stops and nasals, otherwise as at the end of a word | Same option as the Vietnamese profiles. |
+| `y` | `fr`: `ï` after `a`, otherwise `y`; `pt`: `i` | `mayhaṃ → maï-hang` / `mai-ham`; `seyyo → séy-yô` / `sêi-yô`. |
+| `s r l ḷ` | `s r l l` | |
+
+### What these spellings cannot do
+
+* **French:** a reader may turn `in`, `an`, `on` into nasal vowels and may leave `h` silent. The legend says not to; the spelling cannot enforce it.
+* **Portuguese:** Brazilian readers tend to say `ti`/`di` as `tchi`/`dji`, a word-initial `r` as a breath, a syllable-final `l` as `u`, and to add a vowel after a syllable-final stop. European readers tend to reduce unstressed vowels. The legend addresses each.
+* Dental and retroflex consonants are merged, as are the four nasals at the end of a syllable. The source text and the alignment keep the distinction.
+
+### Examples
+
+| Pāli | `fr` | `pt` |
+| --- | --- | --- |
+| `Namo tassa bhagavato arahato sammāsambuddhassa` | `Na-mô tas-sa bʰa-ga-va-tô a-ra-ha-tô sam-mâ-sam-boud-dʰas-sa` | `Na-mô tas-sa bʰa-ga-va-tô a-ra-ha-tô sam-maa-sam-bud-dʰas-sa` |
+| `Buddhaṃ saraṇaṃ gacchāmi` | `Boud-dʰang sa-ra-nang gat-tchʰâ-mi` | `Bud-dʰam sa-ra-nam gat-tchʰaa-mi` |
+| `pañca sīlāni` | `pan-tcha sî-lâ-ni` | `pan-tcha sii-laa-ni` |
+| `mettā`, `ñāṇa`, `rūpa` | `mét-tâ`, `gnâ-na`, `roû-pa` | `mêt-taa`, `nhaa-na`, `ruu-pa` |

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "profileVersion": "0.3.0",
+  "profileVersion": "0.4.0",
   "provenance": "Hand-derived from the declared package profiles, independently of the renderer. These are specification checks, not copied third-party pronunciation records or expert-certified chant transcriptions. Source IDs refer to docs/SOURCES.md.",
   "defaults": {
     "syllableSeparator": "-",
@@ -498,6 +498,108 @@
       "reason": "v cannot close a Vietnamese syllable, so v+y begin the next one.",
       "basis": [
         "S2"
+      ]
+    },
+    {
+      "id": "latin-homage",
+      "input": "Namo tassa bhagavato arahato sammāsambuddhassa",
+      "expected": {
+        "fr": "Na-mô tas-sa bʰa-ga-va-tô a-ra-ha-tô sam-mâ-sam-boud-dʰas-sa",
+        "pt": "Na-mô tas-sa bʰa-ga-va-tô a-ra-ha-tô sam-maa-sam-bud-dʰas-sa"
+      },
+      "reason": "u → ou in French; long ā as â or aa; every aspirate carries ʰ; a double consonant closes the first syllable.",
+      "basis": [
+        "S9",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "latin-refuge",
+      "input": "Buddhaṃ saraṇaṃ gacchāmi",
+      "expected": {
+        "fr": "Boud-dʰang sa-ra-nang gat-tchʰâ-mi",
+        "pt": "Bud-dʰam sa-ra-nam gat-tchʰaa-mi"
+      },
+      "reason": "Final ṃ is ng in French and m in Portuguese; c is tch, and cch is t + tchʰ.",
+      "basis": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "id": "latin-palatals",
+      "input": "pañca jāti ñāṇa vijjā",
+      "expected": {
+        "fr": "pan-tcha djâ-ti gnâ-na vid-djâ",
+        "pt": "pan-tcha djaa-ti nhaa-na vid-djaa"
+      },
+      "reason": "j is dj; ñ is gn or nh before a vowel and n before a palatal stop; jj is d + dj.",
+      "basis": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "id": "latin-hard-g",
+      "input": "gihī aggi gīta geha",
+      "expected": {
+        "fr": "gui-hî ag-gui guî-ta gué-ha",
+        "pt": "gui-hii ag-gui guii-ta guê-ha"
+      },
+      "reason": "g before i or e is written gu so that it stays hard in French and Portuguese.",
+      "basis": [
+        "package spelling decision"
+      ]
+    },
+    {
+      "id": "latin-vowels",
+      "input": "ekaṃ loko rūpa mettā",
+      "expected": {
+        "fr": "é-kang lô-kô roû-pa mét-tâ",
+        "pt": "ê-kam lô-kô ruu-pa mêt-taa"
+      },
+      "reason": "e is é or ê and o is ô, so they are not opened or reduced at the end of a word.",
+      "basis": [
+        "S9",
+        "S11"
+      ]
+    },
+    {
+      "id": "latin-y-coda",
+      "input": "mayhaṃ seyyo",
+      "expected": {
+        "fr": "maï-hang séy-yô",
+        "pt": "mai-ham sêi-yô"
+      },
+      "reason": "a + y is aï in French and ai in Portuguese; e + y is éy or êi.",
+      "basis": [
+        "package spelling decision"
+      ]
+    },
+    {
+      "id": "latin-shared-division",
+      "input": "indriya gantvā brahma n’atthi",
+      "expected": {
+        "fr": "in-dri-ya gan-tvâ bram-ha nat-tʰi",
+        "pt": "in-dri-ya gan-tvaa bram-ha nat-tʰi"
+      },
+      "reason": "Syllable division, elision and the hm reading are shared with the Vietnamese profiles.",
+      "basis": [
+        "S2",
+        "S8"
+      ]
+    },
+    {
+      "id": "latin-niggahita-assimilation",
+      "input": "saṅkhāra saṃyutta saṃbuddha",
+      "expected": {
+        "fr": "san-kʰâ-ra sang-yout-ta sam-boud-dʰa",
+        "pt": "san-kʰaa-ra sam-yut-ta sam-bud-dʰa"
+      },
+      "reason": "A nasal before a stop takes its place: n before k, m before b. Elsewhere ṃ keeps the profile default.",
+      "basis": [
+        "S10"
       ]
     }
   ]

@@ -32,6 +32,7 @@ const add = (text, options = {}, detail = false) => {
 };
 const configurations = [
   { profile: 'vi-chant' }, { profile: 'vi-study' }, { profile: 'vi-chant', labialV: 'glide' },
+  { profile: 'fr' }, { profile: 'pt' }, { profile: 'fr', labialV: 'glide' }, { profile: 'pt', niggahita: 'ng' },
 ];
 
 for (const item of reference.cases) {
@@ -67,5 +68,5 @@ for (const file of process.argv.slice(2)) {
 }
 
 writeFileSync(resolve(root, 'test/vietnamese_golden.json'),
-  JSON.stringify({ engineVersion: '0.3.0', generatedBy: 'tool/build_vietnamese_golden.mjs', cases }) + '\n');
+  JSON.stringify({ engineVersion: '0.4.0', generatedBy: 'tool/build_vietnamese_golden.mjs', cases }) + '\n');
 console.log(`Wrote ${cases.length} cases.`);

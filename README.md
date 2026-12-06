@@ -1,6 +1,6 @@
 # Pali Script Convertor
 
-Convert Pali text between multiple scripts (Sinhala, Roman, Devanagari, Thai, Myanmar, Khmer, and more), and into a Vietnamese pronunciation aid for chanting and study.
+Convert Pali text between multiple scripts (Sinhala, Roman, Devanagari, Thai, Myanmar, Khmer, and more), and into pronunciation aids for Vietnamese, French and Portuguese readers.
 
 ## Install
 
@@ -67,13 +67,19 @@ These are **lossless**: each is a different way of writing the same Pali letters
 ### Lossy targets
 
 - `Scripts.vi` -> `vi` (Vietnamese pronunciation)
+- `Scripts.fr` -> `fr` (French pronunciation)
+- `Scripts.pt` -> `pt` (Portuguese pronunciation, for Brazil and Portugal)
 
-A lossy target is a reading aid, not a script. Several Pali sounds share one Vietnamese spelling, so the result cannot be converted back. `Scripts.vi` works as `toScript` only; using it as `fromScript` throws an `ArgumentError`. `lossyScripts` lists these codes and `isLossyScript(code)` tests one.
+A lossy target is a reading aid, not a script. It respells Pali so a reader of that language says it correctly, and several Pali sounds share one spelling, so the result cannot be converted back. These codes work as `toScript` only; using one as `fromScript` throws an `ArgumentError`. `lossyScripts` lists these codes and `isLossyScript(code)` tests one.
 
 ```dart
 convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.vi);        // Bút-thăng xá-rá-năng gắt-cha-mí
 convertPali('बुद्धं सरणं गच्छामि', Scripts.vi, Scripts.hi); // Bút-thăng xá-rá-năng gắt-cha-mí
+convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.fr);        // Boud-dʰang sa-ra-nang gat-tchʰâ-mi
+convertPali('Buddhaṃ saraṇaṃ gacchāmi', Scripts.pt);        // Bud-dʰam sa-ra-nam gat-tchʰaa-mi
 ```
+
+In French and Portuguese, `ʰ` marks an aspirated consonant (a breath after it), because `ph`, `th` and `ch` already mean other sounds in those languages.
 
 ## More Examples
 
@@ -91,6 +97,23 @@ void main() {
   print(convertPali('saṅgha', Scripts.thai, Scripts.ro));
 }
 ```
+
+## French and Portuguese pronunciation
+
+`convertPali(text, Scripts.fr)` and `convertPali(text, Scripts.pt)` return the reading as a string. For warnings, syllable alignment and options, use `convertPaliToPronunciation(text, profile: 'fr')` or `'pt'`; it takes the same named arguments and returns the same `VietnameseResult` as `convertPaliToVietnamese` below.
+
+| Pali | French | Portuguese |
+| --- | --- | --- |
+| `u`, `ū` | `ou`, `oû` | `u`, `uu` |
+| `ā`, `ī` | `â`, `î` | `aa`, `ii` |
+| `e`, `o` | `é`, `ô` | `ê`, `ô` |
+| `c`, `j` | `tch`, `dj` | `tch`, `dj` |
+| `ñ` | `gn` | `nh` |
+| `kh`, `th`, `ph`, `bh` … | `kʰ`, `tʰ`, `pʰ`, `bʰ` … | the same |
+| final `ṃ` | `ng` | `m` |
+| `v` | `v`, or `w` with `labialV: 'glide'` | the same |
+
+The rules follow the pronunciation notes of a French chanting book and of Brazilian and Portuguese sources; see [section 7 of the mapping](vietnamese/MAPPING.md). One Portuguese profile serves both countries. No French- or Portuguese-speaking Pali teacher has reviewed these readings.
 
 ## Vietnamese pronunciation
 
@@ -119,7 +142,7 @@ void main() {
 | Named argument | Values | Default | Meaning |
 | --- | --- | --- | --- |
 | `fromScript` | a `Scripts` code | auto-detect | Source script. Roman input is read exactly as given. |
-| `profile` | `'vi-study'`, `'vi-chant'` | `'vi-study'` | Study keeps `ā ī ū` and voiced `b d g`; chant uses `á í ú` for short open vowels and the traditional `bh → ph`, `dh → th`. |
+| `profile` | `'vi-study'`, `'vi-chant'`, `'fr'`, `'pt'` | `'vi-study'` | Study keeps `ā ī ū` and voiced `b d g`; chant uses `á í ú` for short open vowels and the traditional `bh → ph`, `dh → th`. |
 | `mode` | `'strict'`, `'preview'` | `'strict'` | Strict returns a null `phoneticText` if any word cannot be read; preview marks such words as `⟦…⟧`. |
 | `syllableSeparator` | `'-'`, `' '` | `'-'` | Separator between syllables of one word. |
 | `niggahita` | `'profile'`, `'m'`, `'ng'` | `'profile'` | Reading of final `ṃ`. |
@@ -139,7 +162,7 @@ Throws `ArgumentError` for an unknown profile, mode, option value or script.
 
 `reviewStatus` is always `unreviewed`. The readings follow published Vietnamese teaching tables, but no Vietnamese Pali teacher has reviewed the output yet.
 
-The Dart code in `lib/vietnamese.dart` is a port of the JavaScript engine in `vietnamese/src/` (engine 0.3.0). `test/vietnamese_golden.json` holds readings produced by the JavaScript engine, and `dart test` requires the Dart port to match every one of them. The rules, with a source for each choice, are in [vietnamese/MAPPING.md](vietnamese/MAPPING.md). After changing the JavaScript engine, regenerate the golden file with `node tool/build_vietnamese_golden.mjs` and update the port until the tests pass.
+The Dart code in `lib/vietnamese.dart` is a port of the JavaScript engine in `vietnamese/src/` (engine 0.4.0). `test/vietnamese_golden.json` holds readings produced by the JavaScript engine, and `dart test` requires the Dart port to match every one of them. The rules, with a source for each choice, are in [vietnamese/MAPPING.md](vietnamese/MAPPING.md). After changing the JavaScript engine, regenerate the golden file with `node tool/build_vietnamese_golden.mjs` and update the port until the tests pass.
 
 Two differences from the JavaScript result: the Dart result has no per-phoneme feature or rule-identifier metadata, and input is expected in composed Unicode (the port composes the Pali letters itself, not arbitrary text).
 
