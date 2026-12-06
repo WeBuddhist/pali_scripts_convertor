@@ -351,7 +351,54 @@ function convertPali(text, toScript, fromScript = null) {
   return PaliConverter.convert(normalized, toScript);
 }
 
+const vietnameseEngine = require("./vietnamese/engine");
+
+function containsNonRomanScript(text) {
+  for (let i = 0; i < text.length; i += 1) {
+    const script = detectScriptByCodePoint(text.charCodeAt(i));
+    if (script !== -1 && script !== SCRIPTS.RO) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Convert Pali in any supported script into a Vietnamese pronunciation aid.
+ *
+ * Text in another script is first converted to Roman with convertPali; Roman
+ * input is used exactly as given. The result is the pronunciation engine's
+ * result object (phoneticText, previewText, issues, alignment, ...) with two
+ * extra fields: inputText (what was passed in) and romanText (what was read).
+ * Alignment offsets refer to romanText.
+ */
+function convertPaliToVietnamese(text, options = {}) {
+  if (typeof text !== "string") {
+    throw new TypeError("text must be a string");
+  }
+  if (options === null || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("options must be an object");
+  }
+  const { fromScript = null, ...engineOptions } = options;
+  if (fromScript !== null && !(fromScript in scriptIndex)) {
+    throw new Error(`Unsupported source script: ${fromScript}`);
+  }
+
+  let romanText = text;
+  if (fromScript !== null && fromScript !== SCRIPTS.RO) {
+    romanText = convertPali(text, SCRIPTS.RO, fromScript);
+  } else if (fromScript === null && containsNonRomanScript(text.normalize("NFC"))) {
+    romanText = convertPali(text, SCRIPTS.RO);
+  }
+
+  const result = vietnameseEngine.convertPaliToVietnamese(romanText, engineOptions);
+  return { ...result, inputText: text, romanText };
+}
+
 module.exports = {
   convertPali,
+  convertPaliToVietnamese,
+  VIETNAMESE_PROFILES: vietnameseEngine.PROFILES,
+  VIETNAMESE_ENGINE_VERSION: vietnameseEngine.ENGINE_VERSION,
   SCRIPTS,
 };

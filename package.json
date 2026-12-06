@@ -1,24 +1,35 @@
 {
   "name": "pali_script_convertor",
-  "version": "1.0.2",
-  "description": "this script convert pali to selected langauge",
+  "version": "1.1.0",
+  "description": "Convert Pali text between scripts, and into a Vietnamese pronunciation aid",
   "keywords": [
     "pali",
-    "script"
+    "script",
+    "transliteration",
+    "vietnamese",
+    "pronunciation",
+    "chanting"
   ],
-  "homepage": "https://github.com/OpenPecha/pali_scripts_convertor#readme",
+  "homepage": "https://github.com/WeBuddhist/pali_scripts_convertor#readme",
   "bugs": {
-    "url": "https://github.com/OpenPecha/pali_scripts_convertor/issues"
+    "url": "https://github.com/WeBuddhist/pali_scripts_convertor/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OpenPecha/pali_scripts_convertor.git"
+    "url": "git+https://github.com/WeBuddhist/pali_scripts_convertor.git"
   },
   "license": "ISC",
   "author": "tenzin kunsang",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "npm run test"
-  }
+    "test": "node test.js && node --test test/vietnamese.test.js",
+    "build:vietnamese": "esbuild ../pali-vietnamese-pronunciation/src/index.js --bundle --format=cjs --platform=neutral --charset=utf8 --outfile=vietnamese/engine.js"
+  },
+  "files": [
+    "index.js",
+    "vietnamese/",
+    "docs/",
+    "README.md"
+  ]
 }

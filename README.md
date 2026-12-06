@@ -1,6 +1,6 @@
 # Pali Script Convertor
 
-Convert Pali text between multiple scripts (Sinhala, Roman, Devanagari, Thai, Myanmar, Khmer, and more).
+Convert Pali text between multiple scripts (Sinhala, Roman, Devanagari, Thai, Myanmar, Khmer, and more), and into a Vietnamese pronunciation aid for chanting and study.
 
 ## Install
 
@@ -83,6 +83,55 @@ console.log(convertPali("dhammo", SCRIPTS.HI, SCRIPTS.RO));
 // Roman -> Thai
 console.log(convertPali("saṅgha", SCRIPTS.THAI, SCRIPTS.RO));
 ```
+
+## Vietnamese pronunciation
+
+`convertPaliToVietnamese` writes Pali with Vietnamese spelling so a Vietnamese reader can pronounce it. It is a reading aid, not a translation and not a reversible script: several Pali sounds share one Vietnamese spelling.
+
+```js
+const { convertPaliToVietnamese, SCRIPTS } = require("pali_script_convertor");
+
+// Roman input, traditional chanting style
+convertPaliToVietnamese("Buddhaṃ saraṇaṃ gacchāmi", { profile: "vi-chant" }).phoneticText;
+// Bút-thăng xá-rá-năng gắt-cha-mí
+
+// Study style keeps the long-vowel marks (default profile)
+convertPaliToVietnamese("Buddhaṃ saraṇaṃ gacchāmi").phoneticText;
+// Bút-đam xa-ra-nam gát-chā-mi
+
+// Any supported script: detected, romanised, then read
+convertPaliToVietnamese("बुद्धं सरणं गच्छामि", { profile: "vi-chant" }).phoneticText;
+// Bút-thăng xá-rá-năng gắt-cha-mí
+```
+
+### `convertPaliToVietnamese(text, options?)`
+
+| Option | Values | Default | Meaning |
+| --- | --- | --- | --- |
+| `fromScript` | a `SCRIPTS` code | auto-detect | Source script. Roman input is read exactly as given. |
+| `profile` | `"vi-study"`, `"vi-chant"` | `"vi-study"` | Study keeps `ā ī ū` and voiced `b d g`; chant uses `á í ú` for short open vowels and the traditional `bh → ph`, `dh → th`. |
+| `mode` | `"strict"`, `"preview"` | `"strict"` | Strict returns no reading if any word cannot be read; preview marks such words as `⟦…⟧`. |
+| `syllableSeparator` | `"-"`, `" "` | `"-"` | Separator between syllables of one word. |
+| `niggahita` | `"profile"`, `"m"`, `"ng"` | `"profile"` | Reading of final `ṃ`. |
+| `assimilateNiggahita` | boolean | `true` | Adapt `ṃ` to a following consonant in the same word. |
+| `labialV` | `"v"`, `"glide"` | `"v"` | `"glide"` gives the traditional w-like `v`: `voa`, `toa`, `đoa`. |
+
+It returns an object. The main fields:
+
+- `phoneticText`: the reading, or `null` when a strict conversion is rejected.
+- `previewText`: the reading with unreadable words marked.
+- `romanText`: the Roman text that was read. `inputText` is what you passed in.
+- `conversionStatus`: `"complete"`, `"partial"` or `"rejected"`.
+- `issues` and `needsReview`: notes and warnings, each with a position in `romanText`.
+- `alignment`: every output syllable with the source syllable it came from, for subtitles or highlighting.
+
+Every result has `reviewStatus: "unreviewed"`. The readings follow published Vietnamese teaching tables, but no Vietnamese Pali teacher has reviewed the output yet.
+
+The rules, with a source for each choice, are in [docs/vietnamese/MAPPING.md](docs/vietnamese/MAPPING.md) and [docs/vietnamese/SOURCES.md](docs/vietnamese/SOURCES.md). The engine in `vietnamese/engine.js` is built from [WeBuddhist/pali-vietnamese-pronunciation](https://github.com/WeBuddhist/pali-vietnamese-pronunciation), which also has a command-line tool, a browser demo and the full validation record. Change the rules there and rebuild with `npm run build:vietnamese`.
+
+### Script support for Vietnamese
+
+Sinhala, Devanagari, Thai, Lao, Myanmar, Khmer, Bengali, Gurmukhi, Gujarati, Telugu, Kannada, Malayalam, Brahmi and Cyrillic give the same reading as the Roman text in the tests. Assamese, Tai Tham and Tibetan do not yet romanise cleanly, so Vietnamese output from them is rejected or wrong; this is a limit of the script conversion for those three, not of the Vietnamese rules.
 
 ## Notes
 
