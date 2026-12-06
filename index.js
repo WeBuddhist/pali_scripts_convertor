@@ -353,10 +353,15 @@ function convertPali(text, toScript, fromScript = null) {
 
 const vietnameseEngine = require("./vietnamese/dist/engine.cjs");
 
+// Only letters and vowel signs of another script count. Roman text often carries
+// a stray danda (॥3॥) or foreign digit, and must not be sent through the script
+// converter, which would rewrite its punctuation and capitals.
+const LETTER_OR_MARK = /[\p{L}\p{M}]/u;
+
 function containsNonRomanScript(text) {
-  for (let i = 0; i < text.length; i += 1) {
-    const script = detectScriptByCodePoint(text.charCodeAt(i));
-    if (script !== -1 && script !== SCRIPTS.RO) {
+  for (const char of text) {
+    const script = detectScriptByCodePoint(char.charCodeAt(0));
+    if (script !== -1 && script !== SCRIPTS.RO && LETTER_OR_MARK.test(char)) {
       return true;
     }
   }

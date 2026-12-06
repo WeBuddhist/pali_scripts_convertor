@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- `convertPaliToVietnamese`: Roman text containing a stray danda or foreign digit (`sabbadā. ॥3॥`) is no longer sent through the script converter, which rewrote its punctuation and lowercased capitals.
+
 ## 1.2.0
 
 - The Vietnamese pronunciation engine now lives in this package, in `vietnamese/`: source, tests, command-line tool, demo and documentation. It is no longer built from a separate repository.

@@ -1,6 +1,6 @@
 {
   "name": "pali_script_convertor",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Convert Pali text between scripts, and into a Vietnamese pronunciation aid",
   "keywords": [
     "pali",
