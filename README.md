@@ -35,7 +35,7 @@ console.log(roman); // Buddho
 Converts Pali text into the target script.
 
 - `text` (`string`): Input text.
-- `toScript` (`string`): Target script code from `SCRIPTS`.
+- `toScript` (`string`): Target script code from `SCRIPTS`, including the lossy `SCRIPTS.VI`.
 - `fromScript` (`string`, optional): Source script code from `SCRIPTS`.
   - If omitted, source script is auto-detected from the text.
 
@@ -69,6 +69,19 @@ Use `SCRIPTS` constants instead of hardcoding:
 - `SCRIPTS.TIBT` -> `tb` (Tibetan)
 - `SCRIPTS.CYRL` -> `cy` (Cyrillic)
 
+These are **lossless**: each is a different way of writing the same Pali letters, so text can be converted in either direction.
+
+### Lossy targets
+
+- `SCRIPTS.VI` -> `vi` (Vietnamese pronunciation)
+
+A lossy target is a reading aid, not a script. Several Pali sounds share one Vietnamese spelling, so the result cannot be converted back. `SCRIPTS.VI` works as `toScript` only; using it as `fromScript` throws. `LOSSY_SCRIPTS` lists these codes and `isLossyScript(code)` tests one.
+
+```js
+convertPali("Buddhaṃ saraṇaṃ gacchāmi", SCRIPTS.VI);          // Bút-thăng xá-rá-năng gắt-cha-mí
+convertPali("बुद्धं सरणं गच्छामि", SCRIPTS.VI, SCRIPTS.HI);   // Bút-thăng xá-rá-năng gắt-cha-mí
+```
+
 ## More Examples
 
 ```js
@@ -86,7 +99,7 @@ console.log(convertPali("saṅgha", SCRIPTS.THAI, SCRIPTS.RO));
 
 ## Vietnamese pronunciation
 
-`convertPaliToVietnamese` writes Pali with Vietnamese spelling so a Vietnamese reader can pronounce it. It is a reading aid, not a translation and not a reversible script: several Pali sounds share one Vietnamese spelling.
+`convertPali(text, SCRIPTS.VI)` is the short way: it returns a string in the traditional chanting style, and keeps any word it cannot read as written. `convertPaliToVietnamese` is the full version, with a choice of style, warnings and syllable alignment. Both write Pali with Vietnamese spelling so a Vietnamese reader can pronounce it. It is a reading aid, not a translation and not a reversible script: several Pali sounds share one Vietnamese spelling.
 
 ```js
 const { convertPaliToVietnamese, SCRIPTS } = require("pali_script_convertor");

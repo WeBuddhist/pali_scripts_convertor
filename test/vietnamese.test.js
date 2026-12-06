@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { convertPali, convertPaliToVietnamese, SCRIPTS, VIETNAMESE_PROFILES, VIETNAMESE_ENGINE_VERSION } = require("../index");
+const { convertPali, convertPaliToVietnamese, LOSSY_SCRIPTS, isLossyScript, SCRIPTS, VIETNAMESE_PROFILES, VIETNAMESE_ENGINE_VERSION } = require("../index");
 const reference = require("../vietnamese/tests/fixtures/reference-cases.json");
 
 const chant = (text, options = {}) => convertPaliToVietnamese(text, { profile: "vi-chant", ...options });
@@ -73,4 +73,26 @@ test("Roman text with a stray danda is not sent through the script converter", (
   const result = chant("Nisinno sirisampanno, Sobhito munipuṅgavo. ॥6॥");
   assert.equal(result.romanText, "Nisinno sirisampanno, Sobhito munipuṅgavo. ॥6॥");
   assert.equal(result.phoneticText, "Ní-xin-nô xí-rí-xăm-păn-nô, Xô-phí-tô mú-ní-pung-gá-vô. ॥6॥");
+});
+
+test("SCRIPTS.VI is a lossy, one-way target of convertPali", () => {
+  assert.equal(SCRIPTS.VI, "vi");
+  assert.deepEqual([...LOSSY_SCRIPTS], ["vi"]);
+  assert.equal(isLossyScript(SCRIPTS.VI), true);
+  assert.equal(isLossyScript(SCRIPTS.HI), false);
+  assert.equal(convertPali("Buddhaṃ saraṇaṃ gacchāmi", SCRIPTS.VI), "Bút-thăng xá-rá-năng gắt-cha-mí");
+  assert.equal(convertPali("Buddhaṃ saraṇaṃ gacchāmi", SCRIPTS.VI, SCRIPTS.RO), "Bút-thăng xá-rá-năng gắt-cha-mí");
+  assert.equal(convertPali("बुद्धं सरणं गच्छामि", SCRIPTS.VI, SCRIPTS.HI), "Bút-thăng xá-rá-năng gắt-cha-mí");
+  assert.equal(convertPali("बुद्धं सरणं गच्छामि", SCRIPTS.VI), "Bút-thăng xá-rá-năng gắt-cha-mí");
+  // It always returns a string: a word it cannot read is kept as written.
+  assert.equal(convertPali("Chapter 1: buddho", SCRIPTS.VI), "Chắp-têr 1: bút-thô");
+  assert.equal(convertPali("buddho xyz", SCRIPTS.VI), "bút-thô xyz");
+  assert.equal(convertPali("", SCRIPTS.VI), "");
+  assert.throws(() => convertPali("bút-thô", SCRIPTS.RO, SCRIPTS.VI), /lossy, one-way target/);
+  assert.throws(() => convertPali("buddho", SCRIPTS.VI, "xx"), /Unsupported source script/);
+  assert.throws(() => convertPali(123, SCRIPTS.VI), /text must be a string/);
+  // Every lossless script still converts to and from Roman.
+  for (const code of Object.values(SCRIPTS)) {
+    if (!isLossyScript(code)) assert.equal(typeof convertPali("buddho", code, SCRIPTS.RO), "string");
+  }
 });

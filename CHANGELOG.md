@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- `SCRIPTS.VI` (`vi`): Vietnamese pronunciation is now a target of `convertPali`, used like any script code. It is marked as lossy and one-way: `LOSSY_SCRIPTS` and `isLossyScript()` are new, and using `SCRIPTS.VI` as the source throws.
+
 ## 1.2.1
 
 - `convertPaliToVietnamese`: Roman text containing a stray danda or foreign digit (`sabbadā. ॥3॥`) is no longer sent through the script converter, which rewrote its punctuation and lowercased capitals.
