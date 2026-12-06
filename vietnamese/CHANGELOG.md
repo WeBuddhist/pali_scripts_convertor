@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-06
+
+Added
+
+- Profiles `fr` (French) and `pt` (Portuguese): respellings for readers of those languages, based on French and Portuguese pronunciation notes (`MAPPING.md` section 7, sources S9–S11). They share the syllable division, elision handling and options of the Vietnamese profiles. `labialV: 'glide'` writes `w`.
+- 8 reference cases for the two profiles. Both were run over the 42-sutta sample (8,621 segments): no rejections and no alignment mismatches.
+
+The Vietnamese profiles are unchanged apart from the version number. No French- or Portuguese-speaking Pāli teacher has reviewed the new profiles.
+
 ## 0.3.0 — 2026-12-06
 
 Tested against WeBuddhist's own Roman chanting texts (3,313 lines) and 42 further suttas. Readings of `brahma`-type words and of `vy`/`hy` change; both profile versions are now 0.3.0.

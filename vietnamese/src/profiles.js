@@ -19,7 +19,7 @@ function freezeProfile(profile) {
   return Object.freeze(profile);
 }
 
-export const PROFILES = Object.freeze({
+const PROFILES_MUTABLE = {
   'vi-study': freezeProfile({
     id: 'vi-study', version: '0.3.0', label: 'Vietnamese study aid',
     description: 'Hybrid Vietnamese/Pāli spelling retaining ā, ī, ū; inspired by existing learner readings, with explicit corrections and loss reporting.',
@@ -52,6 +52,52 @@ export const PROFILES = Object.freeze({
       'Vietnamese accent marks are reading cues, not a prescription for chant melody.'
     ]
   })
+};
+
+/**
+ * French and Portuguese respellings share one renderer (family: 'latin').
+ * A reader of these languages can already read Roman letters; the respelling
+ * changes only what that reader would otherwise say wrongly (c, j, ñ, u, e, ṃ)
+ * and marks every aspirate with ʰ, because ph, th and ch mean other sounds there.
+ */
+const latinOnsets = {
+  k: 'k', kh: 'kʰ', g: 'g', gh: 'gʰ', 'ṅ': 'ng',
+  c: 'tch', ch: 'tchʰ', j: 'dj', jh: 'djʰ', 'ñ': 'gn',
+  'ṭ': 't', 'ṭh': 'tʰ', 'ḍ': 'd', 'ḍh': 'dʰ', 'ṇ': 'n',
+  t: 't', th: 'tʰ', d: 'd', dh: 'dʰ', n: 'n',
+  p: 'p', ph: 'pʰ', b: 'b', bh: 'bʰ', m: 'm',
+  y: 'y', r: 'r', l: 'l', v: 'v', s: 's', h: 'h', 'ḷ': 'l'
+};
+
+Object.assign(PROFILES_MUTABLE, {
+  fr: freezeProfile({
+    id: 'fr', version: '0.4.0', label: 'French pronunciation aid', family: 'latin',
+    description: 'A French respelling following the pronunciation notes of French-language chanting books: u → ou, e → é, c → tch, j → dj, ñ → gn, final ṃ → ng.',
+    onsets: {...latinOnsets},
+    vowels: {a: 'a', 'ā': 'â', i: 'i', 'ī': 'î', u: 'ou', 'ū': 'oû', e: 'é', o: 'ô'},
+    niggahita: 'ng', hardGBeforeFrontVowel: 'gu', yCodaAfterA: 'ï', yCoda: 'y',
+    legend: [
+      'â, î, oû are long: hold them about twice as long as a, i, ou.',
+      'ʰ marks an aspirated consonant: a clear breath after it. pʰ is never f, tʰ is never the English th, tchʰ is tch with a breath.',
+      'h is always sounded. Double consonants are held: bud-dʰa, not bu-dʰa.',
+      'tch as in tchèque, dj as in djinn, gn as in mignon. Final ng as in the word langue.',
+      'Read each syllable as written; do not turn in, an, on into French nasal vowels.'
+    ]
+  }),
+  pt: freezeProfile({
+    id: 'pt', version: '0.4.0', label: 'Portuguese pronunciation aid', family: 'latin',
+    description: 'A Portuguese respelling following Portuguese-language pronunciation notes: c → tch, j → dj, ñ → nh, long vowels doubled, ê and ô kept closed.',
+    onsets: {...latinOnsets, 'ñ': 'nh'},
+    vowels: {a: 'a', 'ā': 'aa', i: 'i', 'ī': 'ii', u: 'u', 'ū': 'uu', e: 'ê', o: 'ô'},
+    niggahita: 'm', hardGBeforeFrontVowel: 'gu', yCodaAfterA: 'i', yCoda: 'i',
+    legend: [
+      'aa, ii, uu are long: hold them about twice as long as a, i, u.',
+      'ʰ marks an aspirated consonant: a clear breath after it. pʰ is never f, tchʰ is tch with a breath.',
+      'h is always sounded, like a light breath. Double consonants are held: bud-dʰa, with no vowel added between them.',
+      'tch as in tchau, dj as in Djalma, nh as in senha. ê and ô stay closed, also at the end of a word; no vowel is reduced or dropped.',
+      'For Brazilian readers: keep t and d hard before i (ti, di, never tchi, dji), say r as in caro even at the start of a word, and l as l at the end of a syllable.'
+    ]
+  })
 });
 
 /** Articulatory features preserve distinctions that a Vietnamese spelling may merge. */
@@ -75,3 +121,5 @@ export const PALI_FEATURES = Object.freeze(Object.fromEntries([
 export function addAcute(vowel) {
   return (vowel.normalize('NFD') + '\u0301').normalize('NFC');
 }
+
+export const PROFILES = Object.freeze(PROFILES_MUTABLE);

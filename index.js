@@ -17,13 +17,22 @@ const SCRIPTS = Object.freeze({
   BRAH: "br",
   TIBT: "tb",
   CYRL: "cy",
-  // Lossy, one-way target: a Vietnamese pronunciation aid, not a script.
+  // Lossy, one-way targets: pronunciation aids, not scripts.
   VI: "vi",
+  FR: "fr",
+  PT: "pt",
 });
 
-// Targets that cannot be converted back. Several Pali sounds share one
-// Vietnamese spelling, so SCRIPTS.VI is valid as toScript only.
-const LOSSY_SCRIPTS = Object.freeze([SCRIPTS.VI]);
+// Targets that cannot be converted back: each respells Pali for readers of one
+// language and merges some Pali sounds, so they are valid as toScript only.
+const LOSSY_SCRIPTS = Object.freeze([SCRIPTS.VI, SCRIPTS.FR, SCRIPTS.PT]);
+
+// The reading profile each lossy code uses in convertPali.
+const LOSSY_PROFILES = Object.freeze({
+  [SCRIPTS.VI]: "vi-chant",
+  [SCRIPTS.FR]: "fr",
+  [SCRIPTS.PT]: "pt",
+});
 
 function isLossyScript(script) {
   return LOSSY_SCRIPTS.includes(script);
@@ -353,11 +362,11 @@ function convertPali(text, toScript, fromScript = null) {
   if (isLossyScript(fromScript)) {
     throw new Error(`${fromScript} is a lossy, one-way target and cannot be used as the source script`);
   }
-  if (toScript === SCRIPTS.VI) {
+  if (isLossyScript(toScript)) {
     if (fromScript !== null && !(fromScript in scriptIndex)) {
       throw new Error(`Unsupported source script: ${fromScript}`);
     }
-    return vietnameseText(text, fromScript);
+    return pronunciationText(text, toScript, fromScript);
   }
   if (!toScript || !(toScript in scriptIndex)) {
     throw new Error(`Unsupported target script: ${toScript}`);
@@ -419,18 +428,23 @@ function convertPaliToVietnamese(text, options = {}) {
   return { ...result, inputText: text, romanText };
 }
 
-// convertPali(text, SCRIPTS.VI): always a string, like every other target. It uses
-// the traditional chanting profile, which is written with Vietnamese letters only.
-// A word that cannot be read (an English word, an unknown letter) is kept as written,
-// the way other targets pass unknown characters through. For the profiles, options,
-// warnings and alignment, call convertPaliToVietnamese.
-function vietnameseText(text, fromScript) {
-  const result = convertPaliToVietnamese(text, { profile: "vi-chant", mode: "preview", fromScript });
+// convertPali(text, SCRIPTS.VI | FR | PT): always a string, like every other target.
+// Vietnamese uses the traditional chanting profile, written with Vietnamese letters
+// only. A word that cannot be read (an unknown letter) is kept as written, the way
+// other targets pass unknown characters through. For the profiles, options, warnings
+// and alignment, call convertPaliToPronunciation.
+function pronunciationText(text, toScript, fromScript) {
+  const result = convertPaliToVietnamese(text, { profile: LOSSY_PROFILES[toScript], mode: "preview", fromScript });
   return result.alignment.map((unit) => (unit.kind === "unresolved" ? unit.sourceText : unit.text)).join("");
 }
 
 module.exports = {
   convertPali,
+  // The same function under a language-neutral name: pass profile "fr", "pt",
+  // "vi-chant" or "vi-study".
+  convertPaliToPronunciation: convertPaliToVietnamese,
+  PRONUNCIATION_PROFILES: vietnameseEngine.PROFILES,
+  PRONUNCIATION_ENGINE_VERSION: vietnameseEngine.ENGINE_VERSION,
   LOSSY_SCRIPTS,
   isLossyScript,
   convertPaliToVietnamese,
